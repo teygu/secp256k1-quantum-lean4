@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you reference this preprint or Lean 4 verification script, please cite it using these metadata."
+type: software
+title: "Sub-800 Logical-Qubit secp256k1 Resource Estimates, High-Noise GPU Post-Processing, and a Distributed Coordinator Simulation"
+authors:
+  - family-names: "Aktaş"
+    given-names: "Arif Kaan"
+    affiliation: "TEYGU Security Research, Ankara, Türkiye"
+    email: "info@teygu.com"
+date-released: "2026-12-13"
+license: "CC-BY-NC-4.0"
+repository-code: "https://github.com/teygu/secp256k1-quantum-lean4"
+url: "https://teygu.com/en/research"
+keywords:
+  - secp256k1
+  - ECDLP
+  - Shor's algorithm
+  - qLDPC codes
+  - GPU post-processing
+  - Lean 4
