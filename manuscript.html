@@ -1,0 +1,1351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A 797-Qubit secp256k1 Point-Addition Layout: Resource Estimates and Post-Processing Experiments</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 16.5mm 18mm 17.5mm 18mm;
+    @bottom-center {
+      content: "Page " counter(page);
+      font-family: "Times New Roman", Times, serif;
+      font-size: 8pt;
+      color: #444444;
+    }
+  }
+  * {
+    box-sizing: border-box;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #111111;
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 10.2pt;
+    line-height: 1.39;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .paper {
+    max-width: 174mm;
+    margin: 0 auto;
+  }
+  header.title-block {
+    text-align: center;
+    margin-bottom: 13pt;
+    padding-bottom: 9pt;
+    border-bottom: 0.6pt solid #222222;
+  }
+  h1.paper-title {
+    font-size: 15.8pt;
+    line-height: 1.24;
+    font-weight: 700;
+    margin: 0 0 8pt 0;
+    color: #000000;
+  }
+  .authors {
+    font-size: 11pt;
+    font-weight: 700;
+    margin-bottom: 2pt;
+  }
+  .affil {
+    font-size: 9.4pt;
+    color: #333333;
+  }
+  .affil code {
+    font-size: 8.8pt;
+  }
+  .date-line {
+    font-size: 9pt;
+    color: #444444;
+    margin-top: 4pt;
+  }
+  .abstract-box {
+    margin: 9pt 12pt 13pt 12pt;
+    font-size: 9.5pt;
+    line-height: 1.38;
+    text-align: justify;
+  }
+  .abstract-title {
+    text-align: center;
+    font-weight: 700;
+    font-size: 10pt;
+    margin-bottom: 5pt;
+  }
+  .keywords {
+    margin-top: 6pt;
+    font-size: 8.9pt;
+  }
+  h2 {
+    font-size: 11.8pt;
+    font-weight: 700;
+    margin: 12pt 0 4.5pt 0;
+    color: #000000;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  h3 {
+    font-size: 10.4pt;
+    font-weight: 700;
+    margin: 9.5pt 0 3.5pt 0;
+    color: #111111;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  p {
+    margin: 0 0 6pt 0;
+    text-align: justify;
+    hyphens: auto;
+  }
+  ul, ol {
+    margin: 4pt 0 7.5pt 18pt;
+    padding: 0;
+  }
+  li {
+    margin-bottom: 3pt;
+    text-align: justify;
+  }
+  code, pre {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 8.5pt;
+  }
+  .eq {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 6pt 0 7pt 0;
+    padding: 2.5pt 8pt;
+    font-style: italic;
+    break-inside: avoid;
+  }
+  .eq-body {
+    flex: 1;
+    text-align: center;
+  }
+  .eq-num {
+    font-style: normal;
+    font-size: 9.2pt;
+    min-width: 28pt;
+    text-align: right;
+  }
+  .matrix {
+    display: inline-table;
+    vertical-align: middle;
+    border-left: 0.9pt solid #111111;
+    border-right: 0.9pt solid #111111;
+    padding: 1pt 4pt;
+    margin: 0 3pt;
+    font-style: normal;
+    font-size: 8.9pt;
+  }
+  .matrix td {
+    padding: 0.8pt 5pt;
+    text-align: center;
+  }
+  .thm-box {
+    border-left: 1.7pt solid #222222;
+    padding: 4.5pt 9pt;
+    margin: 7.5pt 0 8.5pt 0;
+    background: #fafafa;
+    font-size: 9.6pt;
+    break-inside: avoid;
+  }
+  .thm-box p:last-child {
+    margin-bottom: 0;
+  }
+  .qed {
+    float: right;
+    font-style: normal;
+  }
+  .scope-box {
+    border: 0.75pt solid #333333;
+    padding: 6.5pt 9.5pt;
+    margin: 8pt 0 10pt 0;
+    font-size: 9.2pt;
+    background: #fcfcfc;
+    break-inside: avoid;
+  }
+  table.academic {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 7pt 0 10pt 0;
+    font-size: 8.3pt;
+    line-height: 1.28;
+    break-inside: avoid;
+  }
+  table.academic caption {
+    caption-side: top;
+    text-align: left;
+    font-size: 8.8pt;
+    margin-bottom: 3.5pt;
+    color: #111111;
+  }
+  table.academic thead th {
+    border-top: 1.1pt solid #000000;
+    border-bottom: 0.7pt solid #000000;
+    padding: 3.6pt 4.2pt;
+    text-align: left;
+    font-weight: 700;
+  }
+  table.academic tbody td {
+    padding: 3.1pt 4.2pt;
+    border-bottom: 0.35pt solid #dddddd;
+    vertical-align: top;
+  }
+  table.academic tbody tr.highlight td {
+    background: #f3f5f8;
+    font-weight: 600;
+  }
+  table.academic tbody tr:last-child td {
+    border-bottom: 1.1pt solid #000000;
+  }
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .refs {
+    font-size: 8.5pt;
+    line-height: 1.26;
+  }
+  .refs ol {
+    margin-left: 17pt;
+  }
+  .refs li {
+    margin-bottom: 1.6pt;
+    text-align: left;
+  }
+  .hash-table td:nth-child(1) {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 7.5pt;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .hash-table td:nth-child(2) {
+    font-size: 8.0pt;
+    white-space: normal;
+  }
+  .hash-table td:nth-child(3) {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 7.4pt;
+    word-break: break-all;
+  }
+  .appendix-section {
+    page-break-before: always;
+    break-before: page;
+  }
+  pre.lean-appendix {
+    font-family: "Menlo", "DejaVu Sans Mono", "Courier New", monospace;
+    font-size: 6.45pt;
+    line-height: 1.22;
+    background: #fafafa;
+    border: 0.5pt solid #cccccc;
+    padding: 6.5pt 8pt;
+    margin: 6pt 0 0 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #111111;
+  }
+</style>
+</head>
+<body>
+<div class="paper">
+
+<header class="title-block">
+  <h1 class="paper-title">A 797-Qubit <code>secp256k1</code> Point-Addition Layout:<br>Resource Estimates and Post-Processing Experiments</h1>
+  <div class="authors">Arif Kaan Akta&#x015F;</div>
+  <div class="affil">TEYGU Security Research, Ankara, T&uuml;rkiye &middot; <code>https://teygu.com/en/research</code> &middot; <code>https://github.com/teygu/secp256k1-quantum-lean4</code> &middot; <code>info@teygu.com</code></div>
+  <div class="date-line">December 18, 2026</div>
+</header>
+
+<div class="abstract-box">
+  <div class="abstract-title">Abstract</div>
+  <p>We study the space cost of reversible arithmetic for <code>secp256k1</code> and the classical processing of short quantum phase records. Our point-addition layout uses 797 core wires, or 798 with one recycled phase wire, by packing Euclidean remainders and continuants into shared registers and removing separate shift and branch-history registers. A second layout uses 806 core wires and reduces the counted work per addition from 1,642.27M to 360.95M Toffoli equivalents. The modeled windowed phase-sampling schedules use 808 and 823 logical qubits and cost 39,414.46M and 5,417.33M Toffoli equivalents per attempt, respectively. These are resource estimates for the stated schedules, not complete attack costs at a specified success probability. Classical gate execution matched 64 test lanes for each layout; a separate 1,439-qubit split-EEA profile supports the lattice/GPU experiments. We report the frequency selection and approximate measurement models used in those experiments, alongside 65,536 IBM hardware shots on small primitives and a curve over the field of order 13. The supplement contains 22 axiom-free Lean theorems for selected identities, finite circuits, and accounting formulas, and a Python checker for the CSS ranks and sampling-selection counts. The full point-addition circuit, its reachable-state invariants, and its fault-tolerant execution are outside the formal verification scope.</p>
+  <div class="keywords"><strong>Keywords:</strong> <code>secp256k1</code> &middot; elliptic-curve discrete logarithm &middot; Shor&rsquo;s algorithm &middot; reversible arithmetic &middot; qLDPC codes &middot; lattice post-processing &middot; Lean 4</div>
+</div>
+
+<h2>1. Problem Formulation, Related Work, and Scope</h2>
+<p>Let <i>p</i> = 2<sup>256</sup> &minus; 2<sup>32</sup> &minus; 977 be the prime field modulus of <code>secp256k1</code>, and let <i>E</i>(<b>F</b><sub><i>p</i></sub>) : <i>y</i><sup>2</sup> = <i>x</i><sup>3</sup> + 7 be the Weierstrass curve of prime order <i>n</i> = <code>0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141</code>. Given the base point <i>G</i> and a uniform public key <i>Q</i> = [<i>d</i>]<i>G</i> with <i>d</i> &isin; {1, &hellip;, <i>n</i> &minus; 1}, the elliptic-curve discrete logarithm problem asks for <i>d</i>. Notice that the Hasse gap &epsilon;<sub><i>n</i></sub> = 2<sup>256</sup> &minus; <i>n</i> = <code>0x14551231950B75FC4402DA1732FC9BEBF</code> satisfies &epsilon;<sub><i>n</i></sub> &lt; 2<sup>129</sup>.</p>
+<p>Roetteler et al. [1] and H&auml;ner et al. [2] established detailed resource estimates for quantum elliptic-curve discrete logarithms. Later work separated the space and gate-count objectives. Babbush et al. [3] report bounds of 1,200 logical qubits with 90M Toffolis or 1,450 with 70M. Chevignard, Fouque, and Schrottenloher [4, Table 8] give 1,098 qubits on P-224 and 1,193 on P-256, with 2<sup>38.98</sup> Toffolis per run for P-256 and 22 runs. Schrottenloher [12, Table 2] gives complete Shor-run estimates of 1,208 qubits with 72.06M Toffolis and 1,462 with 57.50M; the point-addition widths in his Table 1 exclude the approximately 16 control wires added for the full run. H&auml;ner et al. [15] combine about 1,450 logical qubits and 40M Toffolis with an architecture-specific trapped-ion schedule. Their physical estimate includes routing, state factories, execution time, and an attack success estimate.</p>
+<p>Luo et al. [5] are the closest low-space antecedent. They use shared EEA registers, location-controlled arithmetic, and mid-circuit measurements, obtaining 835 logical qubits and 2<sup>30.88</sup> Toffolis for their <code>secp256k1</code> Shor schedule. We use this established framework; our proposed difference is the specific 258-wire dual-end packing, odd sentinel, and four-bit branch encoding described below. We do not claim the shared-register EEA, measurement-based erasure, or classically networked phase sampling as new ideas. The 808/823-wire estimates here use short second phase registers, whereas [5] costs a complete Shor schedule. A smaller width under these different sampling choices does not establish a faster or cheaper complete attack.</p>
+<p>Space and gate count cannot be mixed across distinct circuits. Width counts peak live logical wires in one concrete register layout. Gate count measures Toffoli work in one schedule, whereas wall-clock runtime also depends on code distance, magic-state latency, and hardware parallelism. In this paper, only the 797-qubit core (15-U) and its 798-qubit chunked form fall below 800 logical qubits. Its companion 15-F layout adds 9 clean prefix-tree wires to cut per-addition work by 4.55&times; (806 core, 807 chunked). Our lowest single-shot Toffoli count (29.83M) belongs to an entirely separate 1,439-qubit split-EEA architecture (Stage 11).</p>
+
+<div class="scope-box">
+<strong>Evidence and scope.</strong> Appendix A proves selected arithmetic identities, finite-state checks, and accounting formulas. The non-overlap statement assumes its packing invariant; the Lean file does not model the full EEA transition system. The 64-lane tests are classical execution of reversible gates on sampled basis inputs with tracked erasure phases. They are separate from the simulated phase records used for lattice/GPU recovery and from the small IBM hardware experiments. No full-width quantum ECDLP run is reported. Section 8 maps each claim to its evidence and remaining assumptions.
+</div>
+
+<h2>2. Low-Width Point-Addition Layout and Separate Split-EEA Profile</h2>
+<p>For a finite input point <i>P</i> and fixed finite point <i>T</i>, generic affine addition uses the inverse of &Delta;<i>x</i> = <i>x<sub>P</sub></i> &minus; <i>x<sub>T</sub></i> mod <i>p</i>. Profiles 15-U and 15-F use an in-place Euclidean-continuant loop with a fixed 1,756-tick budget instead of retaining a long branch history. The register and gate counts below concern this generic arithmetic path. Cases with zero denominators, doubling, inverse points, the identity, and invalid encodings need a reversible extension before the layout is used as a complete group-action oracle. We do not supply that extension or a bound on its effect on a complete attack here.</p>
+
+<h3>2.1 Wire-by-Wire Register Accounting for 15-U (797q) and 15-F (806q)</h3>
+<p>Table 1A lists the allocated wires of the generic arithmetic path. Reusing a wire as clean scratch requires the corresponding register to have been cleared on every reachable branch; the arithmetic sum alone does not prove that condition.</p>
+
+<table class="academic" id="wiremap">
+  <caption><strong>Table 1A.</strong> Exact wire-by-wire logical register allocation for <code>Stage 15-U</code> (797 core / 798 chunked) and <code>Stage 15-F</code> (806 core / 807 chunked).</caption>
+  <thead>
+    <tr>
+      <th>Register</th>
+      <th>Wire Range</th>
+      <th class="num">Width</th>
+      <th>Role During Inversion (<i>T</i><sub>max</sub> = 1,756 ticks)</th>
+      <th>Role During Out-of-Place <code>ModMul</code> / <code>ModSqr</code></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>RHOLD</code></td>
+      <td><code>0..255</code></td>
+      <td class="num">256</td>
+      <td>Holds &Delta;<i>y</i> untouched; <code>RHOLD[0..15]</code> serves as 16 dirty ancillas in 15-U</td>
+      <td>Live operand (&Delta;<i>y</i>, &lambda;, &Delta;<i>y</i><sub>2</sub>, or <i>y<sub>R</sub></i>)</td>
+    </tr>
+    <tr>
+      <td><code>R1</code></td>
+      <td><code>256..513</code></td>
+      <td class="num">258</td>
+      <td>Dual-end: remainder <i>u</i> from LSB (<code>256+i</code>), continuant <i>p</i><sub><i>k</i>&minus;1</sub> from MSB (<code>513&minus;k</code>)</td>
+      <td><code>256..511</code> clean product out; <code>512..513</code> in <code>MUL_POOL17</code></td>
+    </tr>
+    <tr>
+      <td><code>R2</code></td>
+      <td><code>514..771</code></td>
+      <td class="num">258</td>
+      <td>Dual-end: shifted divisor <i>v</i><sub>sh</sub> from LSB, continuant <i>p<sub>k</sub></i> from MSB</td>
+      <td><code>514..769</code> live operand (&Delta;<i>x</i>, &Delta;<i>x</i><sup>&minus;1</sup>, <i>x<sub>R</sub></i>); <code>770..771</code> in pool</td>
+    </tr>
+    <tr>
+      <td><code>SCNT</code></td>
+      <td><code>772..779</code></td>
+      <td class="num">8</td>
+      <td>Shift counter <i>S</i> &isin; [0, 255]; overlaid with <code>IDLE_VIRT[0..7]</code> upon termination</td>
+      <td>Live <code>IDLE_VIRT[0..7]</code> (8 wires)</td>
+    </tr>
+    <tr>
+      <td><code>TCAP</code></td>
+      <td><code>780..788</code></td>
+      <td class="num">9</td>
+      <td>Continuant cap <i>t</i><sub>cap</sub> &isin; [1, 257]; <code>TCAP[0..2]</code> overlaid with <code>IDLE_VIRT[8..10]</code></td>
+      <td><code>780..782</code> live <code>IDLE_VIRT[8..10]</code>; <code>783..788</code> (6 wires) in pool</td>
+    </tr>
+    <tr>
+      <td><code>W_PAR</code></td>
+      <td><code>789</code></td>
+      <td class="num">1</td>
+      <td>Sign-fused parity bit initialized to [2&Delta;<i>x</i> &gt; <i>p</i>]</td>
+      <td>Live sign-fusion bit (1 wire)</td>
+    </tr>
+    <tr>
+      <td><code>STATE4</code></td>
+      <td><code>790..793</code></td>
+      <td class="num">4</td>
+      <td>In-place unified 4-mode / 9-branch bijective state register</td>
+      <td>Clean |0&rangle;<sup>4</sup> in <code>MUL_POOL17</code> (4 wires)</td>
+    </tr>
+    <tr>
+      <td><code>SCRATCH</code></td>
+      <td><code>794..796</code></td>
+      <td class="num">3</td>
+      <td><code>W_ACT_CUR</code> (794), <code>W_MCUR</code> (795), <code>W_C0</code> (796) carry/mask scratch</td>
+      <td>Clean |0&rangle;<sup>3</sup> in <code>MUL_POOL17</code> (3 wires)</td>
+    </tr>
+    <tr class="highlight">
+      <td><strong>15-U Core</strong></td>
+      <td><code>0..796</code></td>
+      <td class="num"><strong>797</strong></td>
+      <td><strong>Peak core width &lt; 800; +1 phase wire = 798 chunked; +11 = 808 windowed</strong></td>
+      <td><strong>780 live wires + 17 clean <code>MUL_POOL17</code> = 797</strong></td>
+    </tr>
+    <tr>
+      <td><code>TREE</code></td>
+      <td><code>797..805</code></td>
+      <td class="num">9</td>
+      <td>Clean 3-level (64 &rarr; 16 &rarr; 4) pruned unary-iteration cache (15-F only)</td>
+      <td>Clean |0&rangle;<sup>9</sup> (unused during <code>ModMul</code>)</td>
+    </tr>
+    <tr class="highlight">
+      <td><strong>15-F Core</strong></td>
+      <td><code>0..805</code></td>
+      <td class="num"><strong>806</strong></td>
+      <td><strong>Peak core width; +1 phase wire = 807 chunked; +17 = 823 windowed</strong></td>
+      <td><strong>780 live wires + 26 clean ancillas = 806</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>During out-of-place modular multiplication, the proposed live allocation is <code>RHOLD</code> (256), <code>R1[0..255]</code> (256), <code>R2[0..255]</code> (256), <code>IDLE_VIRT</code> (11), and <code>W_PAR</code> (1), totaling 780 wires. The complement contains 17 wires in 15-U. Theorem 2 checks these counts. Their clean-state availability follows from the intended schedule and was checked in the sampled executions; a proof over the full reachable-state space is not part of Appendix A.</p>
+
+<h3>2.2 Three Reversible Width-Reduction Invariants</h3>
+<p>Relative to our earlier 807-wire layout, the proposed reductions remove an eight-bit shift counter and replace six mode/branch bits with four bits. The identities below explain the representation changes. Their use in a complete circuit also requires preservation of the packing and branch predicates.</p>
+
+<div class="thm-box">
+  <p><strong>Proposition 1 (Conditional Packing and Euclidean-Round Budget).</strong> <em>Suppose a reachable state satisfies <code>len_u</code> + <i>t</i><sub>cap</sub> &le; 257 before a continuant shift. Then <code>len_u</code> + (<i>t</i><sub>cap</sub> + 1) &le; 258. Separately, suppose an inversion trace is a sequence of Euclidean rounds from (<i>p</i>, <i>v</i><sub>0</sub>) to (1, 0), with 0 &le; <i>v</i> &lt; <i>u</i>, <i>u</i><sub>prev</sub> &ge; 2<sup><i>S</i></sup><i>u</i> + <i>v</i>, and exactly 4(<i>S</i> + 1) ticks per round. Its total is less than 1,756 ticks, fitting the 11-wire counter.</em></p>
+  <p><em>Proof.</em> Adding 1 to both sides of <code>len_u</code> + <i>t</i><sub>cap</sub> &le; 257 and applying associativity yields <code>len_u</code> + (<i>t</i><sub>cap</sub> + 1) &le; 258 (Theorem 3). For global termination, define the potential <i>V</i>(<i>u</i>, <i>v</i>) = 2<i>u</i> + <i>v</i>. One Euclidean division round with shift <i>S</i> &ge; 0 executes four modes of <i>S</i> + 1 ticks each, totaling 4(<i>S</i> + 1) ticks, and maps (<i>u</i><sub>prev</sub>, <i>u</i>) &rarr; (<i>u</i>, <i>v</i>) with 0 &le; <i>v</i> &lt; <i>u</i> and <i>u</i><sub>prev</sub> &ge; 2<sup><i>S</i></sup><i>u</i> + <i>v</i>. We claim 2<sup><i>S</i>+1</sup><i>V</i>(2<sup><i>S</i></sup><i>u</i> + <i>v</i>, <i>u</i>) &ge; 3<sup><i>S</i>+1</sup><i>V</i>(<i>u</i>, <i>v</i>) for every <i>S</i> &ge; 0 and 0 &le; <i>v</i> &lt; <i>u</i>. Checking <i>S</i> &isin; {0, 1, 2} directly gives 2(3<i>u</i> + 2<i>v</i>) &minus; 3(2<i>u</i> + <i>v</i>) = <i>v</i> &ge; 0, 4(5<i>u</i> + 2<i>v</i>) &minus; 9(2<i>u</i> + <i>v</i>) = 2<i>u</i> &minus; <i>v</i> &gt; 0, and 8(9<i>u</i> + 2<i>v</i>) &minus; 27(2<i>u</i> + <i>v</i>) = 18<i>u</i> &minus; 11<i>v</i> &gt; 0. For <i>S</i> &ge; 3, because 4<sup>4</sup> = 256 &gt; 243 = 3<sup>5</sup> and 4 &gt; 3, induction gives 4<sup><i>S</i>+1</sup> &gt; 3<sup><i>S</i>+2</sup>, so 2<sup><i>S</i>+1</sup><i>V</i>(2<sup><i>S</i></sup><i>u</i> + <i>v</i>, <i>u</i>) &gt; 4<sup><i>S</i>+1</sup><i>u</i> &gt; 3<sup><i>S</i>+2</sup><i>u</i> = 3<sup><i>S</i>+1</sup>(3<i>u</i>) &gt; 3<sup><i>S</i>+1</sup>(2<i>u</i> + <i>v</i>). Telescoping from terminal state (1, 0) with <i>V</i>(1, 0) = 2 up to initial state (<i>p</i>, <i>v</i><sub>0</sub>) with <i>V</i>(<i>p</i>, <i>v</i><sub>0</sub>) &lt; 3<i>p</i> across <i>K</i> = &sum;<sub><i>r</i></sub>(<i>S<sub>r</sub></i> + 1) four-tick units yields 2 &middot; 3<sup><i>K</i></sup> &le; 2<sup><i>K</i></sup> &middot; 3<i>p</i>. Exact integer arithmetic in Theorem 21 verifies 2 &middot; 3<sup>439</sup> &gt; 2<sup>439</sup>(3<i>p</i>), forcing <i>K</i> &lt; 439 and total ticks 4<i>K</i> &lt; 4 &middot; 439 = 1,756 &lt; 2,048. <span class="qed">&#x25A1;</span></p>
+</div>
+<p>The first conclusion is exactly the conditional statement of Theorem 3. The potential argument is a paper proof about the stated Euclidean-round model; Theorem 21 checks its numerical cutoff. Establishing the packing invariant and the round model for every elementary-gate trace remains a separate verification obligation.</p>
+
+<div class="thm-box">
+  <p><strong>Proposition 2 (Odd-Sentinel <code>JCNT</code> Elimination and Branch-2 Leading Quotient).</strong> <em>Instead of storing the inner-loop shift count <i>S</i> in a separate 8-qubit register <code>JCNT</code>, Branch 2 encodes <i>S</i> directly inside the MSB continuant register as</em></p>
+  <div class="eq"><div class="eq-body"><i>R</i>1<sub>TOP</sub> = (2 &middot; <i>top</i>1<sub>0</sub> + 1) &middot; 2<sup><i>S</i></sup>.</div><div class="eq-num">(1)</div></div>
+  <p><em>Then for all natural numbers <i>top</i>1<sub>0</sub> and <i>S</i>: (a) clearing the unique trailing 1-bit at position <i>S</i> recovers (2 &middot; <i>top</i>1<sub>0</sub> + 1) 2<sup><i>S</i></sup> &minus; 2<sup><i>S</i></sup> = <i>top</i>1<sub>0</sub> &middot; 2<sup><i>S</i>+1</sup>, so a sentinel-gated Cuccaro sweep locates the start of <i>top</i>1<sub>0</sub> without <code>JCNT</code>; and (b) when alignment stops at <i>v</i><sub>sh</sub> &le; <i>u</i> &lt; 2<i>v</i><sub>sh</sub>, the first quotient bit is identically <i>q<sub>S</sub></i> = 1 and satisfies <i>u</i> &minus; <i>v</i><sub>sh</sub> &lt; <i>v</i><sub>sh</sub>.</em></p>
+  <p><em>Proof.</em> Distributing 2<sup><i>S</i></sup> in (1) gives 2 &middot; <i>top</i>1<sub>0</sub> &middot; 2<sup><i>S</i></sup> + 2<sup><i>S</i></sup>; subtracting 2<sup><i>S</i></sup> leaves 2 &middot; <i>top</i>1<sub>0</sub> &middot; 2<sup><i>S</i></sup> = <i>top</i>1<sub>0</sub> &middot; 2<sup><i>S</i>+1</sup>. For (b), substituting (<i>u</i> &minus; <i>v</i><sub>sh</sub>) + <i>v</i><sub>sh</sub> = <i>u</i> into <i>u</i> &lt; <i>v</i><sub>sh</sub> + <i>v</i><sub>sh</sub> and cancelling <i>v</i><sub>sh</sub> from the right yields <i>u</i> &minus; <i>v</i><sub>sh</sub> &lt; <i>v</i><sub>sh</sub>. The algebraic identity and conditional subtraction bound are proved in Theorems 4 and 5. They do not by themselves verify a complete sentinel-controlled arithmetic sweep. <span class="qed">&#x25A1;</span></p>
+</div>
+
+<div class="thm-box">
+  <p><strong>Proposition 3 (In-Place 4-Bit <code>STATE4</code> Nine-Branch Bijection).</strong> <em>Define the 9-branch encoding <code>ACT_CODE</code> : {0, &hellip;, 8} &rarr; {0, &hellip;, 15} by <code>0&rarr;0000</code> (idle), <code>1&rarr;0001</code>, <code>2&rarr;0010</code>, <code>3&rarr;0100</code>, <code>4&rarr;0101</code>, <code>5&rarr;1000</code>, <code>6&rarr;1001</code>, <code>7&rarr;0011</code>, and <code>8&rarr;0110</code> on <code>STATE4[0..3] = (s0, s1, s2, s3)</code>. Between ticks, the four machine modes occupy codes <code>0000</code> through <code>0011</code>. For the encoding: (a) <code>ACT_CODE</code> is injective on {0, &hellip;, 8}; (b) <i>s</i><sub>3</sub> = 1 holds if and only if the active branch lies in {5, 6}, in which case <i>s</i><sub>1</sub> = <i>s</i><sub>2</sub> = 0 are guaranteed clean scratch wires for the sentinel-gated Cuccaro sweep; and (c) the intended Step-C decoder distinguishes Branch 6 from Branch 7 provided Branch 6 satisfies <i>R</i>2<sub>TOP</sub> &lt; (<i>R</i>1<sub>TOP</sub> &oplus; 2<sup><i>S</i></sup>) whenever <code>dec = 0</code> and Branch 7 satisfies the reverse inequality.</em></p>
+  <p><em>Proof.</em> Direct enumeration over <code>Fin 9</code> checks injectivity, the equivalence <i>s</i><sub>3</sub> = 1 &hArr; <i>i</i> &isin; {5, 6}, the zero-scratch condition <i>s</i><sub>1</sub> = <i>s</i><sub>2</sub> = 0 on {5, 6}, and disjointness of the Step-A close masks for {7, 8}, {3, 4}, and {1, 2}. Theorems 5 and 6 check the encoding and the incompatibility of opposite inequalities. The intended Step-C decoder additionally requires that the arithmetic branches establish those predicates; that reachable-state assertion is not formalized here. <span class="qed">&#x25A1;</span></p>
+</div>
+
+<h3>2.3 Generic Affine Schedule and Sub-Block Cost Accounting</h3>
+<p>Given input point (<i>x<sub>P</sub></i>, <i>y<sub>P</sub></i>) in (<code>R2</code>, <code>RHOLD</code>) and classical table point <i>T</i> = (<i>x<sub>T</sub></i>, <i>y<sub>T</sub></i>), the generic arithmetic schedule for <i>P</i> + <i>T</i> = <i>R</i> has 27 stages. First, <code>pre</code> shifts coordinates to (&Delta;<i>x</i>, &Delta;<i>y</i>) = (<i>x<sub>P</sub></i> &minus; <i>x<sub>T</sub></i>, <i>y<sub>P</sub></i> &minus; <i>y<sub>T</sub></i>). Next, the Euler-continuant loop runs forward (<code>init</code>, <i>T</i><sub>max</sub> ticks of <code>tick</code>, <code>exit</code>) to map |&Delta;<i>x</i>&rangle; &rarr; |&Delta;<i>x</i><sup>&minus;1</sup>&rangle;, and <code>mul</code> computes the slope &lambda; = &Delta;<i>y</i> &middot; &Delta;<i>x</i><sup>&minus;1</sup> mod <i>p</i> into <code>R1</code>. To erase |&Delta;<i>y</i>&rangle; without keeping a fourth 256-bit register, we apply measurement-based uncomputation: measure <code>RHOLD</code> in the Hadamard basis to obtain a classical bitstring <i>m</i><sub>1</sub> &isin; {0, 1}<sup>256</sup>, swap <code>RHOLD</code> and <code>R1</code> so &lambda; now occupies <code>RHOLD</code>, run the Euler loop in reverse to restore |&Delta;<i>x</i>&rangle;, recompute &Delta;<i>y</i> = &lambda; &middot; &Delta;<i>x</i> into <code>R1</code>, apply the corrective <i>Z</i>-phase kickback (&minus;1)<sup>&langle;<i>m</i><sub>1</sub>, &Delta;<i>y</i>&rangle;</sup>, and uncompute <code>R1</code> via <code>mul</code><sup>&dagger;</sup>. After negating &Delta;<i>x</i> (<code>dxn</code>), squaring &lambda; into <code>R1</code> (<code>sqr</code>), accumulating &lambda;<sup>2</sup> into <code>R2</code> (<code>r1r2</code>), uncomputing <code>sqr</code><sup>&dagger;</sup>, and subtracting 3<i>x<sub>T</sub></i> (<code>s3xt</code>), <code>R2</code> holds <i>x<sub>R</sub></i> &minus; <i>x<sub>T</sub></i>. A second symmetric multiplication and measurement-based uncomputation (mask <i>m</i><sub>2</sub>, two more Euler passes, three modular negations <code>negh</code>) erases &lambda; and produces <i>y<sub>R</sub></i> + <i>y<sub>T</sub></i>, followed by <code>post</code> to output (<i>x<sub>R</sub></i>, <i>y<sub>R</sub></i>).</p>
+
+<div class="thm-box">
+  <p><strong>Proposition 4 (Generic-Path Counts and Windowed Phase-Sampling Estimates).</strong> <em>Using Gidney&rsquo;s 4-T / 0-T measurement-based AND accounting [13] (one counted unit per paired AND/un-AND or raw CCX), the exact Toffoli cost of one affine point addition is</em></p>
+  <div class="eq"><div class="eq-body"><i>Q</i><sub>add</sub> = 4<i>T</i><sub>max</sub><i>T</i><sub>tick</sub> + 4(<i>T</i><sub>init</sub> + <i>T</i><sub>exit</sub>) + 6<i>T</i><sub>mul</sub> + 2<i>T</i><sub>sqr</sub> + <i>T</i><sub>pre</sub> + <i>T</i><sub>dxn</sub> + <i>T</i><sub>r1r2</sub> + <i>T</i><sub>s3xt</sub> + 3<i>T</i><sub>negh</sub> + <i>T</i><sub>post</sub>.</div><div class="eq-num">(2)</div></div>
+  <p><em>Substituting the sub-block counts in Table 1B gives <i>Q</i><sub>add</sub>(15-U) = 1,642,265,186 and <i>Q</i><sub>add</sub>(15-F) = 360,954,130. With signed-window QROM cost <code>QROM</code>(<i>w</i>) = 3 &middot; 2<sup><i>w</i>&minus;1</sup> + 512, a modeled phase-sampling attempt with <i>L</i><sub>a</sub> = 256 and &ell; = 16, using 256 = 14 + 22 &middot; 11 bits plus a 16-bit phase block (23 windows of width 11 and 1 tail window of width 5, peak width 797 + 11 = 808) requires 2<sup>14</sup> + 23(<i>Q</i><sub>add</sub>(15-U) + <code>QROM</code>(11)) + (<i>Q</i><sub>add</sub>(15-U) + <code>QROM</code>(5)) = 39,414,463,840 Toffolis (39,414.46M). For 15-F with 15 windows of width 17 (peak width 806 + 17 = 823), the corresponding phase-sampling attempt requires 2<sup>16</sup> + 15(<i>Q</i><sub>add</sub>(15-F) + <code>QROM</code>(17)) = 5,417,334,286 Toffolis (5,417.33M).</em></p>
+  <p><em>Proof.</em> Inside <code>OutOfPlaceModMul</code>, MSB-first double-and-add executes 256 calls to 16-ancilla controlled modular addition (<i>T</i><sub>cadd</sub> = 7,858 Gidney Toffolis, identical to block <code>r1r2</code>) plus 255 calls to 16-ancilla Crandall modular doubling (<i>T</i><sub>mdbl</sub> = 6,512), giving <i>T</i><sub>mul</sub> = 256(7,858) + 255(6,512) = 3,672,208 (Theorem 21). Inside each tick, adding the 9-wire clean prefix cache <code>TREE</code> (64 &rarr; 16 &rarr; 4 unary iteration) replaces Barenco dirty multi-controlled equality tests on <code>TCAP</code> and <code>SCNT</code> with paired Gidney AND/un-AND trees, dropping <i>T</i><sub>tick</sub> from 229,621 (15-U) to 47,202 (15-F). Direct integer evaluation of (2) from Table 1B gives 4 &middot; 1,756 &middot; 229,621 + 8,192 + 29,377,664 + 21,426 = 1,642,265,186 for 15-U and 4 &middot; 1,756 &middot; 47,202 + 8,192 + 29,377,664 + 21,426 = 360,954,130 for 15-F. Theorem 7 verifies the sums given these sub-block constants. It does not derive their counts from a formal gate emitter or prove the correctness of the composed circuit. <span class="qed">&#x25A1;</span></p>
+</div>
+
+<table class="academic" id="ecblocks">
+  <caption><strong>Table 1B.</strong> Exact sub-block Gidney Toffoli breakdown for one reversible 256-bit <code>secp256k1</code> point addition in <code>Stage 15-U</code> (797q) and <code>Stage 15-F</code> (806q).</caption>
+  <thead>
+    <tr>
+      <th>Sub-Block</th>
+      <th class="num">Calls / Add</th>
+      <th class="num">15-U Toffolis / Call</th>
+      <th class="num">15-F Toffolis / Call</th>
+      <th>Arithmetic Function</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>tick</code></td><td class="num">4 &times; 1,756 = 7,024</td><td class="num">229,621</td><td class="num">47,202</td><td>One stateless 9-branch Euler-continuant inversion tick</td></tr>
+    <tr><td><code>init</code> / <code>exit</code></td><td class="num">4 / 4</td><td class="num">1,280 / 768</td><td class="num">1,280 / 768</td><td>Sign-folded setup and MSB continuant reversal</td></tr>
+    <tr><td><code>mul</code> / <code>sqr</code></td><td class="num">6 / 2</td><td class="num">3,672,208 / 3,672,208</td><td class="num">3,672,208 / 3,672,208</td><td>Out-of-place mod <i>p</i> multiply/square using <code>MUL_POOL17</code></td></tr>
+    <tr><td><code>pre</code> / <code>post</code></td><td class="num">1 / 1</td><td class="num">4,608 / 4,608</td><td class="num">4,608 / 4,608</td><td>Constant shift by (&minus;<i>x<sub>T</sub></i>, &minus;<i>y<sub>T</sub></i>) and unshift</td></tr>
+    <tr><td><code>dxn</code> / <code>r1r2</code> / <code>s3xt</code> / <code>negh</code></td><td class="num">1 / 1 / 1 / 3</td><td class="num">512 / 7,858 / 2,304 / 512</td><td class="num">512 / 7,858 / 2,304 / 512</td><td>Modular negation, controlled add, and &minus;3<i>x<sub>T</sub></i> shift</td></tr>
+    <tr class="highlight"><td><strong>Total per EC Addition</strong></td><td class="num"><strong>27 stages</strong></td><td class="num"><strong>1,642,265,186</strong></td><td class="num"><strong>360,954,130</strong></td><td><strong>64/64 lanes exact <i>P</i> + <i>T</i> = <i>R</i>; 0 ancilla leak; 0 phase residual</strong></td></tr>
+  </tbody>
+</table>
+
+<p>The archived experiment used seed 2026121501 to select 64 points with <i>x<sub>P</sub></i> &ne; <i>x<sub>T</sub></i>, and random 256-bit Hadamard-erasure masks (<i>m</i><sub>1</sub>, <i>m</i><sub>2</sub>). Both compiled layouts matched all 64 lanes against classical addition, with no remaining ancilla bits or tracked phase-parity residuals. The 15-F fault batch detected 64/64 corrupting trials. These are finite generic-input checks, not an exhaustive test of <code>secp256k1</code>, a state-vector simulation, or a formal circuit-equivalence proof. Table 1 separates core, recycled-control, and windowed widths; M denotes one million Toffoli equivalents.</p>
+
+<table class="academic" id="logical">
+<caption><strong>Table 1.</strong> Logical widths and modeled Toffolis per phase-sampling attempt (<i>L</i><sub>a</sub> = 256, &ell; = 16).</caption>
+<thead><tr><th>Profile</th><th>Core</th><th>Chunked</th><th>Windowed</th><th>Per windowed attempt</th></tr></thead>
+<tbody>
+<tr><td>15-U</td><td>797</td><td>798</td><td>808</td><td>39,414.46M</td></tr>
+<tr><td>15-F</td><td>806</td><td>807</td><td>823</td><td>5,417.33M</td></tr>
+</tbody></table>
+
+<h3>2.4 Separate Split-EEA Architecture (Stage 11: 1,439 Logical Qubits)</h3>
+<p>When hardware provides roughly 1,200 to 1,450 logical qubits, storing the branch history of a 400-step split-EEA modular inversion [12] cuts point-addition cost by more than two orders of magnitude compared to 15-F. The separate Stage 11 fast profile uses 1,439 logical qubits and an estimated 29.83M Toffolis for its low-count shot. A separate high-noise setting has a different cost (39.56M per shot). Neither number describes a Stage 15 window. No physical timing follows from these counts alone.</p>
+
+<div class="thm-box">
+  <p><strong>Proposition 5 (Stage 11 Width, Zero-Toffoli Doubling Parity, and Hasse Zero-Padding).</strong> <em>Packing 400 split-EEA ternary step tokens into 80 blocks of 5 trits compressed reversibly into 8 bits (3<sup>5</sup> = 243 &lt; 256) takes 640 history wires. Adding two 256-bit B&eacute;zout registers (512 wires), 14 control ancillas, one 256-bit operand register, and 17 signed-QROM window wires yields 640 + 512 + 14 + 256 + 17 = 1,439 logical qubits (and 1,183 in the space-saving 7-S variant without the extra 256-bit register). Within each modular doubling step s &rarr; 2s mod p, because p is odd, 2s &lt; p implies (2s) mod 2 = 0 whereas overflow 2s &ge; p implies (2s &minus; p) mod 2 = 1; thus a single CNOT from the LSB uncomputes the overflow ancilla at zero Toffoli cost. Because &epsilon;<sub>n</sub> = 2<sup>256</sup> &minus; n &lt; 2<sup>129</sup>, taking the uniform superposition a &isin; [0, 2<sup>256</sup>) to L<sub>a</sub> = 256 bits gives a unique preimage mod n for every a<sub>0</sub> &isin; [&epsilon;<sub>n</sub>, n) (the fraction of input labels in duplicated residue classes is 2&epsilon;<sub>n</sub> / 2<sup>256</sup> &lt; 2<sup>&minus;126</sup>). At Q<sub>add</sub>(7-G) = 1,787,220 Toffolis per addition, an &ell; = 16 shot costs 2<sup>16</sup> + 15(1,787,220 + <code>QROM</code>(17)) = 29,830,636 Toffolis (29.83M); an &ell; = 17 shot costs 29,896,172 (29.90M); and an &ell; = 96 high-noise shot (19 windows of 17 plus one 12-bit tail) costs 39,561,872 (39.56M).</em></p>
+  <p><em>Proof.</em> The 42-gate compressor <code>g5To8Circuit</code> decomposes into three sequential stages on 10 wires (18-gate 3-trit encoder on wires 0..5, 7-gate 2-trit encoder on wires 6..9, and 17-gate merge); exhaustive evaluation over all 2<sup>10</sup> = 1,024 basis states proves round-trip invertibility and confirms wires 8 and 9 clear to |00&rangle; on every valid 5-trit input (Theorem 22). For any odd modulus <i>q</i> = 2<i>k</i> + 1, 2<i>s</i> is even for every <i>s</i> &isin; <b>N</b>, and overflow 2<i>s</i> &ge; 2<i>k</i> + 1 holds iff <i>k</i> &lt; <i>s</i>, where 2<i>s</i> &minus; (2<i>k</i> + 1) = 2(<i>s</i> &minus; <i>k</i> &minus; 1) + 1 is odd. For Hasse uniqueness, <i>a</i><sub>0</sub> &lt; <i>n</i> &le; <i>n</i> + &epsilon;<sub><i>n</i></sub> = 2<sup>256</sup> and &epsilon;<sub><i>n</i></sub> &le; <i>a</i><sub>0</sub> implies 2<sup>256</sup> = <i>n</i> + &epsilon;<sub><i>n</i></sub> &le; <i>a</i><sub>0</sub> + <i>n</i>, so no second representative <i>a</i><sub>0</sub> + <i>n</i> lies in [0, 2<sup>256</sup>). Theorems 8 and 9 prove the stated preimage inequalities, parity identity, and accounting sums. They do not bound the Fourier error of the shortened first register or certify all paths of the split-EEA implementation. <span class="qed">&#x25A1;</span></p>
+</div>
+
+<h2>3. Explicit F<sub>2</sub> Lifted-Product CSS Codes and Multi-Platform Physical Layouts</h2>
+<p>To translate logical widths into physical qubit budgets across neutral-atom and superconducting platforms, we construct explicit lifted-product CSS codes over the cyclic polynomial ring <i>R</i><sub>&ell;</sub> = <b>F</b><sub>2</sub>[<i>x</i>]/(<i>x</i><sup>&ell;</sup> + 1) following Cain et al. [8]. Take the 3 &times; 7 circulant shift-exponent matrix</p>
+<div class="eq">
+  <div class="eq-body">
+    <i>A</i> =
+    <table class="matrix">
+      <tr><td>29</td><td>21</td><td>31</td><td>15</td><td>37</td><td>25</td><td>27</td></tr>
+      <tr><td>13</td><td>25</td><td>19</td><td>26</td><td>11</td><td>18</td><td>29</td></tr>
+      <tr><td>31</td><td>2</td><td>27</td><td>32</td><td>41</td><td>41</td><td>18</td></tr>
+    </table>
+    mod &ell;, &nbsp;&nbsp; <i>n</i><sub>tot</sub>(&ell;) = (3<sup>2</sup> + 7<sup>2</sup>)&ell; = 58&ell;.
+  </div>
+  <div class="eq-num">(3)</div>
+</div>
+<p>We fix the binary expansion explicitly to avoid transpose and circulant-sign conventions. Label the first 49&ell; columns by (<i>j</i><sub>1</sub>, <i>j</i><sub>2</sub>, <i>t</i>) and the last 9&ell; by (<i>i</i><sub>1</sub>, <i>i</i><sub>2</sub>, <i>t</i>). Row (<i>i</i>, <i>j</i><sub>2</sub>, <i>s</i>) of <i>H</i><sub>X</sub> has ones at (<i>j</i><sub>1</sub>, <i>j</i><sub>2</sub>, <i>s</i> &minus; <i>A</i><sub><i>i,j</i><sub>1</sub></sub>) and (<i>i</i>, <i>i</i><sub>2</sub>, <i>s</i> &minus; <i>A</i><sub><i>i</i><sub>2</sub><i>,j</i><sub>2</sub></sub>). Row (<i>j</i><sub>1</sub>, <i>i</i><sub>2</sub>, <i>s</i>) of <i>H</i><sub>Z</sub> has ones at (<i>j</i><sub>1</sub>, <i>j</i><sub>2</sub>, <i>s</i> + <i>A</i><sub><i>i</i><sub>2</sub><i>,j</i><sub>2</sub></sub>) and (<i>i</i>, <i>i</i><sub>2</sub>, <i>s</i> + <i>A</i><sub><i>i,j</i><sub>1</sub></sub>). All third coordinates are reduced modulo &ell;; each row has weight 10. The Python supplement implements these supports directly. Because <i>R</i><sub>&ell;</sub> is commutative and characteristic 2, (<i>a</i> + <i>b</i>) mod &ell; = (<i>b</i> + <i>a</i>) mod &ell; explains the paired cancellation of monomial overlaps. Theorem 10 checks only the underlying commutation and parity identities. The supplied Python checker separately tests every binary row-pair overlap and computes ranks by exact XOR elimination. Direct Gaussian elimination over <b>F</b><sub>2</sub> verifies <i>H<sub>X</sub> H<sub>Z</sub></i><sup>T</sup> = 0 with rank(<i>H<sub>X</sub></i>) = rank(<i>H<sub>Z</sub></i>) = 1,017 at &ell; = 49, giving a [[2842, 808]] CSS code (<i>k</i> = 2,842 &minus; 2,034 = 808 logical qubits), and rank 1,038 at &ell; = 50, giving [[2900, 824]].</p>
+<p>Under the 4-zone neutral-atom allocation of [8], the memory zone uses <i>N<sub>m</sub></i> = <i>n</i> + (<i>n</i> &minus; <i>k</i>)/2 physical atoms, plus 367 + 513 + 894 = 1,774 processing, buffer, and magic-state atoms. At &ell; = 49, <i>N<sub>m</sub></i> = 2,842 + 1,017 = 3,859, so total atoms equal 3,859 + 1,774 = 5,633, fitting both 798-qubit 15-U, 807-qubit 15-F, and 808-qubit windowed 15-U inside one memory block. At 823 wires, the layout steps to &ell; = 50 ([[2900, 824]], <i>N<sub>m</sub></i> = 3,938, total 5,712 atoms). Reconfigurable tweezer experiments [9, 10] provide physical context, though an atom count alone does not prove connectivity, scheduling, or logical error suppression. In particular, we have not established the distances or logical gate error rates of these &ell; = 49/50 codes. The fixed 1,774-atom processing overhead is an allocation assumption adapted from [8], not a compiled schedule for our much longer circuits.</p>
+<p>For superconducting hardware, IBM&rsquo;s <em>Tour de gross</em> modular architecture [6] allocates <i>M</i> = &lceil;<i>q</i>/11&rceil; modules of [[144, 12, 12]] Gross codes (11 usable data qubits per module plus routing) via Eq. (1) of [6]: <i>N</i><sub>Gross</sub>(<i>q</i>) = <i>M</i>(288 + 90 + 22) &minus; 22 + (810 + 13) = 400&lceil;<i>q</i>/11&rceil; + 801. Iceberg Quantum&rsquo;s <em>Pinnacle</em> Generalized Bicycle architecture [7] adds one extra logical wire before ceiling division into 12-qubit blocks at distance 10: <i>N</i><sub>Pin,10</sub>(<i>q</i>) = 452&lceil;(<i>q</i> + 1)/12&rceil; + 1,807 (Eq. 12 of [7]). For width 798, these yield 73 Gross modules (30,001 physical qubits) and 67 Pinnacle blocks (32,091 at <i>d</i> = 10, 51,687 at <i>d</i> = 16, and 86,430 at <i>d</i> = 24). Table 2 lists all four layouts side by side (verified in Theorems 11 to 13).</p>
+
+<table class="academic" id="physical">
+<caption><strong>Table 2.</strong> Alternative hardware models for each logical width. Counts in the last three columns refer to distinct platforms or codes.</caption>
+<thead><tr><th>Layout</th><th>q</th><th>Gross modules</th><th>Gross qubits</th><th>Pinnacle d=10</th><th>Atoms</th></tr></thead>
+<tbody>
+<tr><td>U chunked</td><td>798</td><td>73</td><td>30,001</td><td>32,091</td><td>5,633</td></tr>
+<tr><td>F chunked</td><td>807</td><td>74</td><td>30,401</td><td>32,543</td><td>5,633</td></tr>
+<tr><td>U windowed</td><td>808</td><td>74</td><td>30,401</td><td>32,543</td><td>5,633</td></tr>
+<tr><td>F windowed</td><td>823</td><td>75</td><td>30,801</td><td>32,995</td><td>5,712</td></tr>
+</tbody></table>
+
+<h2>4. Fault Filtering and Post-Processing of Simulated Phase Records</h2>
+<p>We separate output checks from the error model used to generate phase records. Curve membership detects off-curve outputs, and recycled-ancilla checks detect nonzero measured scratch bits. Neither check detects every phase error, nor does either imply that a particular physical gate fidelity suffices for the full computation.</p>
+
+<div class="thm-box">
+  <p><strong>Proposition 6 (Layer-1 Zero-Qubit Ancilla and Curve-Membership Fault Filter).</strong> <em>When a measurement-based uncomputation or Gidney AND gadget sandwiches an ancilla between Hadamard gates, exact Pauli conjugation satisfies H Z H = X and H X H = Z (Theorem 14). A Z fault at that location becomes an X fault under conjugation by the two Hadamards. It is detected if it leaves a nonzero measured scratch bit. Propagation, cancellation, and faults at other locations require separate analysis. At the end of a shot, measuring the affine output register (x<sub>out</sub>, y<sub>out</sub>) lets the classical host test Weierstrass membership</em></p>
+  <div class="eq"><div class="eq-body"><i>y</i><sub>out</sub><sup>2</sup> &equiv; <i>x</i><sub>out</sub><sup>3</sup> + 7 &nbsp;(mod <i>p</i>).</div><div class="eq-num">(4)</div></div>
+  <p><em>Both checks require zero extra logical qubits. If the corrupted output is uniformly distributed over <b>F</b><sub>p</sub> &times; <b>F</b><sub>p</sub>, Hasse&rsquo;s theorem bounds the survival probability of a corrupted output by (p + 1 + 2&radic;p) / p<sup>2</sup> &approx; 1 / p &lt; 2<sup>&minus;255</sup> by the usual Hasse point-count bound. Theorem 15 checks only a finite <b>F</b><sub>61</sub> example and the field-size inequality. Local circuit faults need not produce uniform outputs, so this sparsity bound is not their detection probability.</em></p>
+  <p><em>Proof.</em> Direct integer matrix multiplication over 2 &times; 2 unnormalized matrices <i>H</i><sub>2</sub> = [[1, 1], [1, &minus;1]] verifies <i>H</i><sub>2</sub> <i>Z</i><sub>2</sub> <i>H</i><sub>2</sub> = 2<i>X</i><sub>2</sub> and <i>H</i><sub>2</sub><sup>2</sup> = 2<i>I</i><sub>2</sub>. Every valid trajectory keeps (<i>x</i><sub>out</sub>, <i>y</i><sub>out</sub>) on <i>E</i>(<b>F</b><sub><i>p</i></sub>), so clean shots pass (4) with probability 1, while corrupted outputs fail whenever they leave the <i>n</i> &minus; 1 affine points inside the <i>p</i><sup>2</sup>-element plane. <span class="qed">&#x25A1;</span></p>
+</div>
+
+<p>We tested this Layer-1 filter directly on a 320.9M-gate 256-bit reversible point-addition benchmark (Stage 11) across 640 single-fault trials and 640 simultaneous 3-fault burst trials (1,280 total fault trials) plus 128 clean control lanes. The filter flagged 1,271 of 1,280 fault trials, catching 1,268/1,268 cases that actually corrupted the output point (zero silent corruptions), with 0/128 false positives on clean controls.</p>
+
+<h3>4.1 Scaled 512-Bit HNP Lattice Basis, <code>dim = 4</code> RANSAC, and Few-Record GPU Search</h3>
+<p>The post-processing model, following quantum discrete-logarithm tradeoffs [14, 16], assigns a clean &ell;-bit phase record a classical pair (<i>k<sub>i</sub></i>, <i>t<sub>i</sub></i>) satisfying the approximate modular linear relation <i>t<sub>i</sub></i> &minus; <i>k<sub>i</sub> d</i> &equiv; &delta;<sub><i>i</i></sub> (mod <i>n</i>) with a small centered residual &delta;<sub><i>i</i></sub>; the bound |&delta;<sub><i>i</i></sub>| &le; <i>n</i> / 2<sup>&ell;+1</sup> describes ideal nearest-bin rounding. Fourier sidelobes can exceed it, and even a fault-free sample need not meet it. Given <i>s</i> shots, we build the exact (<i>s</i> + 1) &times; (<i>s</i> + 1) integer lattice basis <i>B</i> and target vector <b>t</b>:</p>
+
+<div class="eq">
+  <div class="eq-body">
+    <i>B</i> =
+    <table class="matrix">
+      <tr><td>2<sup>&ell;</sup><i>n</i></td><td>0</td><td>&hellip;</td><td>0</td><td>0</td></tr>
+      <tr><td>0</td><td>2<sup>&ell;</sup><i>n</i></td><td>&hellip;</td><td>0</td><td>0</td></tr>
+      <tr><td>&vellip;</td><td>&vellip;</td><td>&#8945;</td><td>&vellip;</td><td>&vellip;</td></tr>
+      <tr><td>2<sup>&ell;</sup><i>k</i><sub>1</sub></td><td>2<sup>&ell;</sup><i>k</i><sub>2</sub></td><td>&hellip;</td><td>2<sup>&ell;</sup><i>k<sub>s</sub></i></td><td>1</td></tr>
+    </table>
+    , &nbsp;&nbsp; <b>t</b> = (2<sup>&ell;</sup><i>t</i><sub>1</sub>, &hellip;, 2<sup>&ell;</sup><i>t<sub>s</sub></i>, &lfloor;<i>n</i>/2&rfloor;).
+  </div>
+  <div class="eq-num">(5)</div>
+</div>
+
+<p>For the high-precision profiles, entries of <i>B</i> reach more than 350 bits. We use 512-bit integer arithmetic for the basis and 512-bit floating-point Gram-Schmidt and Babai arithmetic rather than 53-bit doubles. The LLL parameter is &delta; = 0.99. This finite-precision implementation is tested empirically, not formally certified (<code>i512/bf512</code>), recovering a candidate <i>d</i><sub>Babai</sub> and reduced basis scalars <i>b<sub>m</sub></i> = <i>B<sub>m,s</sub></i> mod <i>n</i>.</p>
+
+<div class="thm-box">
+  <p><strong>Proposition 7 (<code>dim = 4</code> Outlier Combinatorics and 2-Record Deficit Search).</strong> <em>Consider a noisy shot pool where Layer-1 cannot detect pure-Z phase errors that leave output points on-curve. For &ell; = 96 and s<sub>sub</sub> = 3 records, the nominal precision sum is 288 bits, 32 above the scalar width. This is a useful parameter choice for a four-dimensional lattice, not a proof of uniqueness or decoding success. With 6 clean shots out of 40 (85% pure-Z corruption), the expected number of random 3-shot subsets before hitting a clean triple is C(40, 3) / C(6, 3) = 9,880 / 20 = 494, which is at least 221&times; smaller than the 5-shot subset expectation C(40, 5) / C(6, 5) = 109,668. After Layer-1 curve filtering at 95% raw depolarizing failure (5 clean among 37 surviving shots), the reduction factor grows to 561&times;. In the opposite low-shot regime, 2 accepted records at &ell; = 108 have a nominal precision sum of 216 bits (40 below the scalar width); the residual search size depends on the reduced lattice, not just this subtraction. Partitioning the 3D reduced basis around d<sub>Babai</sub> into a 512 MiB baby-step table (<code>ht26</code>, holding (2 &middot; 256 + 1)(2 &middot; 511 + 1)(2 &middot; 31 + 1) = 33,062,337 &le; 2<sup>25</sup> points), a 32 MiB cache-resident Bloom filter (<code>bloom28</code>), and M = 32 shifted centers sharing one Montgomery-batched spine walker cuts group additions per step from M<sup>2</sup> = 1,024 down to 1 + M = 33.</em></p>
+  <p><em>Proof.</em> Direct binomial division verifies C(40, 3) = 9,880, C(6, 3) = 20, 9,880 / 20 = 494, (658,008 / 6) / 494 &ge; 221, and 435,897 / (7,770 / 10) &ge; 561 (Theorem 16). Baby-table cardinality 524,799 &times; 63 = 33,062,337 &le; 33,554,432 and shared-spine count 1 + 32 = 33 &lt; 1,024 are verified in Theorem 17. Every candidate scalar is checked against the public key via [<i>d</i>]<i>G</i> = <i>Q</i>, eliminating false positives. <span class="qed">&#x25A1;</span></p>
+</div>
+
+<p>Table 3 reports archived Apple M4 Pro experiments. The corrupted-record percentages are imposed simulation mixtures; they are not physical gate-error rates or measured tolerance thresholds. Timing covers the stated classical solver stages and excludes quantum execution, record generation, and rejected proposals. Means include all 20 trials. Candidate scalars are checked against <i>Q</i>. A result of 20/20 is an observed count; it does not establish unit success probability.</p>
+
+<table class="academic">
+<caption><strong>Table 3.</strong> Apple M4 Pro results. CPU/LLL and GPU timers cover different work. Wall time is shown where recorded.</caption>
+  <thead>
+    <tr>
+      <th>Experimental Regime (Simulated 256-Bit <code>secp256k1</code> Phases)</th>
+      <th class="num">Naive / Babai</th>
+      <th class="num">TEYGU Hybrid</th>
+      <th class="num">Mean CPU/LLL</th>
+      <th class="num">Mean GPU / Total Wall</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>320.9M-Gate Fault Injection (1,280 fault trials; 128 clean control lanes)</td>
+      <td class="num">Unfiltered</td>
+      <td class="num"><strong>1,268/1,268 corrupting</strong></td>
+      <td class="num">n/a</td>
+      <td class="num">1,271/1,280 det. &middot; 0/128 FP</td>
+    </tr>
+    <tr>
+      <td>Modeled phase-record corruption: 75% bad (30/40 corrupted, Layer 1 OFF)</td>
+      <td class="num">0 / 20 (0%)</td>
+      <td class="num"><strong>20 / 20</strong></td>
+      <td class="num">33.65 ms</td>
+      <td class="num">0.0 ms GPU (CPU-only)</td>
+    </tr>
+    <tr class="highlight">
+      <td>Modeled phase-record corruption: <strong>85% bad</strong> (34/40 corrupted, Layer 1 OFF)</td>
+      <td class="num">0 / 20 (0%)</td>
+      <td class="num"><strong>20 / 20</strong></td>
+      <td class="num"><strong>52.82 ms</strong></td>
+      <td class="num">0.0 ms GPU (CPU-only)</td>
+    </tr>
+    <tr>
+      <td>Synthetic corrupted-record mixture: 90% bad (90/100 corrupted, Layer 1 ON)</td>
+      <td class="num">0 / 20 (0%)</td>
+      <td class="num"><strong>20 / 20</strong></td>
+      <td class="num">23.12 ms</td>
+      <td class="num">0.0 ms GPU (CPU-only)</td>
+    </tr>
+    <tr class="highlight">
+      <td>Synthetic corrupted-record mixture: <strong>95% bad</strong> (95/100 corrupted, only 5 clean)</td>
+      <td class="num">0 / 20 (0%)</td>
+      <td class="num"><strong>20 / 20</strong></td>
+      <td class="num"><strong>120.70 ms</strong></td>
+      <td class="num">0.0 ms GPU (CPU-only)</td>
+    </tr>
+    <tr>
+      <td>3-Record Recovery (240 nominal precision bits, 16-bit deficit)</td>
+      <td class="num">0 / 20 (0%)</td>
+      <td class="num"><strong>20 / 20</strong></td>
+      <td class="num">41.80 ms</td>
+      <td class="num">72.64 ms GPU / 114.44 ms wall</td>
+    </tr>
+    <tr>
+      <td>2-Record Recovery (232 nominal precision bits, 24-bit deficit)</td>
+      <td class="num">0 / 20 (0%)</td>
+      <td class="num"><strong>20 / 20</strong></td>
+      <td class="num">73.32 ms</td>
+      <td class="num">119.41 ms GPU / 192.73 ms wall</td>
+    </tr>
+    <tr class="highlight">
+      <td><strong>2-Record Recovery</strong> (216 nominal precision bits, 40-bit deficit)</td>
+      <td class="num">0 / 20 (0%)</td>
+      <td class="num"><strong>20 / 20</strong></td>
+      <td class="num">78.49 ms</td>
+      <td class="num"><strong>206.88 ms GPU / 285.37 ms wall</strong></td>
+    </tr>
+    <tr>
+      <td>Full-support FFT sampler after &theta; &le; 0.14 selection (&ell;=17; 18 accepted records)</td>
+      <td class="num">9 / 20 (45%)</td>
+      <td class="num"><strong>18 / 20 (90%)</strong></td>
+      <td class="num">1,001.60 ms</td>
+      <td class="num">2,525.66 ms GPU / 3.53 s wall</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>4.2 Sampling Selection and Classical Timing Boundaries</h3>
+<p>The final row uses an FFT over all 2<sup>17</sup> second-register outcomes, without truncating those outcomes, but only after selecting the first-register frequency. Let <i>M</i> = 2<sup>256</sup> and &theta;(<i>j</i>) = min(((&epsilon;<sub>n</sub><i>j</i>) mod <i>M</i>), <i>M</i> &minus; ((&epsilon;<sub>n</sub><i>j</i>) mod <i>M</i>)) / <i>M</i>. The sampler proposes <i>j</i> uniformly from 1 through <i>M</i> &minus; 1 and retains &theta; &le; 0.14 until 18 records have been accepted. It evaluates the conditional Fourier probabilities numerically in double precision; the word full-support refers to the outcome range, not exact real arithmetic or unconditional joint sampling. A small-domain comparison with a direct two-register FFT checked the factorization numerically, not the full-width circuit.</p>
+<p>Since &epsilon;<sub>n</sub> is odd, multiplication by it permutes residues modulo <i>M</i>. For a rational threshold 0 &lt; <i>c</i> &lt; 1/2, the ideal uniform proposal acceptance is 2&lfloor;<i>cM</i>&rfloor; / (<i>M</i> &minus; 1), excluding zero. Thus <i>c</i> = 7/50 gives approximately 28% acceptance and about 64.29 proposals for 18 accepted records; the archived code used the binary floating-point value 0.14. These are proposal-model calculations, not a measured QPU yield. The archived experiment did not log the realized number of rejections. If every proposal required a fresh 29.90M-Toffoli circuit, rejection would increase the expected work; the displayed 3.53 s is only classical processing of the accepted records.</p>
+<p>The other high-precision and distributed experiments use an approximate Fejer-offset generator, supported on integer offsets &minus;12 through 12, with weights proportional to sinc<sup>2</sup>(<i>m</i> &minus; <i>f</i> &minus; <i>U</i>&theta;) + 0.04&theta;<sup>2</sup>/(1 + (<i>m</i> &minus; <i>f</i> &minus; <i>U</i>&theta;)<sup>2</sup>), where <i>f</i> is the fractional ideal bin and <i>U</i> is uniform on [&minus;1/2, 1/2). This is an experimental surrogate, not a derived physical noise channel or an exact Born law. Recoveries from it test the classical solver under that model.</p>
+
+<h2>5. Offline/Online Pre-Key Split and Distributed Coordinator Simulation</h2>
+<p>Khattar et al. [11] already distribute pre-key and post-key work over classically connected machines, and also study an entangled alternative. We examine different window and classical-search choices in a single-host coordinator simulation. The comparison is a parameter study; it does not establish a node-count or latency advantage at equal success probability and equal physical cost.</p>
+
+<div class="thm-box">
+  <p><strong>Proposition 8 (Pre-Key Group Identity and Conditional Cost Accounting).</strong> <em>Before the target public key Q is revealed, each independent node j can prepare the key-independent resource state</em></p>
+  <div class="eq"><div class="eq-body">|&psi;<sub>pre</sub>&rangle; = 2<sup>&minus;128</sup> &sum;<sub><i>a</i>=0</sub><sup>2<sup>256</sup>&minus;1</sup> |<i>a</i>&rangle; |[<i>a</i>]<i>G</i>&rangle;</div><div class="eq-num">(6)</div></div>
+  <p><em>as a conceptual two-register description. Its scalar register has 256 wires if retained coherently. The compact recycled-control widths instead require a semiclassical phase-estimation schedule, not simultaneous storage of this whole scalar register. Our arithmetic accounting uses 18 + 14 &middot; 17 = 256 bits and offline Stage 7-G cost 2<sup>18</sup> + 14(1,787,220 + <code>QROM</code>(17)) = 28,042,904 Toffolis. Once Q arrives, node j prepares an &ell;-qubit register |b&rangle; and accumulates [b &middot; 2<sup>r<sub>j</sub></sup>]Q into the point register via m = &lceil;&ell;/w&rceil; windowed additions. Measuring the point register and applying QFT yields a classical tuple (r<sub>j</sub>, u<sub>j</sub>, v<sub>j</sub>) transmitted over classical channels with zero quantum links:</em></p>
+  <ul>
+    <li><em><strong>Profile D1 (13 nodes, &ell; = 20, w = 20):</strong> Each node runs m = 1 online EC addition costing 1,787,220 + <code>QROM</code>(20) = 3,360,596 Toffolis (10.70% of 31,403,500 total Toffolis/node) and emits a 35 B unframed payload. The 260-bit nominal precision sum motivates the lattice experiment; it is not a sufficient-condition theorem for recovery.</em></li>
+    <li><em><strong>Profile D2 (2 nodes, &ell; = 108, w = 18):</strong> Each node runs m = 6 online EC additions costing 6(1,787,220 + <code>QROM</code>(18)) = 13,085,688 Toffolis (31.82% online share) and emits a 46 B unframed payload; the Metal GPU solver searches the remaining lattice neighborhood in the reported trials. The nominal deficit is 40 bits (256 &minus; 216).</em></li>
+    <li><em><strong>Profile D3 (13 nodes, 10/13 = 76.92% faulty, &ell; = 96):</strong> Enumerating all C(13, 3) = 286 node triples includes the one entirely clean triple if exactly three records are clean. Inclusion does not guarantee that the triple is decodable.</em></li>
+  </ul>
+  <p><em>Proof.</em> Because [<i>a</i>]<i>G</i> + [<i>b</i> &middot; 2<sup><i>r<sub>j</sub></i></sup>]<i>Q</i> = [<i>a</i> + <i>b</i> &middot; 2<sup><i>r<sub>j</sub></i></sup><i>d</i>]<i>G</i>, the Fourier phase distribution depends only on <i>a</i> + <i>b</i> &middot; 2<sup><i>r<sub>j</sub></i></sup><i>d</i> mod <i>n</i>; independent nodes can produce separate phase observations without cross-node entanglement. This group identity does not prove the sampler distribution, a lattice success bound, or preservation of a reusable primed state. Exact Toffoli splits (3,360,596 / 31,403,500 &lt; 11%), node-count ratios against 37 and 13, and C(13, 3) = 286 are checked in Theorem 18 of Appendix A. <span class="qed">&#x25A1;</span></p>
+</div>
+
+<p>Table 4 uses seed 2026121503 for the distributed experiment, with 13 records of &ell; = 20 selected at &theta; &le; 0.20; D2 uses &ell; = 108 and the same selection threshold, while D3 mixes three generated clean records with ten imposed outliers. All use the approximate generator described in Section 4.2. Under the uniform proposal model, the 0.20 gate accepts about 40%; collecting 13 accepted records then needs 32.5 proposals on average, not necessarily one attempt at each of 13 physical nodes. Actual rejection counts were not archived. A single Apple M4 Pro ran the coordinator; quantum execution, proposal generation, network transport, retries, and synchronization are excluded from its times. The raw payload sizes omit the optional frequency-quality metadata used in simulation, as well as framing and authentication. No deployment on separate QPUs or network latency measurement is reported.</p>
+
+<table class="academic">
+<caption><strong>Table 4.</strong> Single-coordinator simulation on an Apple M4 Pro. Wall-clock means and maxima in ms and unframed payload sizes per simulated node; quantum execution and network transport are excluded.</caption>
+  <thead>
+    <tr>
+      <th>Multi-Node Architecture / Profile</th>
+      <th class="num">Nodes</th>
+      <th>Inter-Node Link &amp; Raw Payload</th>
+      <th class="num">Online work</th>
+      <th class="num">M4 Pro Coordinator Wall Time</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="highlight">
+      <td><strong>TEYGU Stage 15 Profile D1 (1 Post-Key Add / Node)</strong></td>
+      <td class="num"><strong>13</strong></td>
+      <td><strong>0 quantum (35 B raw payload)</strong></td>
+      <td class="num"><strong>3.36M / node (10.70%)</strong></td>
+      <td class="num"><strong>20/20 (202.89 ms mean, 2,618.66 max)</strong></td>
+    </tr>
+    <tr class="highlight">
+      <td><strong>TEYGU Stage 15 Profile D2 (2-Node, 40b GPU)</strong></td>
+      <td class="num"><strong>2</strong></td>
+      <td><strong>0 quantum (46 B raw payload)</strong></td>
+      <td class="num"><strong>13.09M / node (31.82%)</strong></td>
+      <td class="num"><strong>20/20 (274.48 ms mean, 318.67 max)</strong></td>
+    </tr>
+    <tr class="highlight">
+      <td><strong>TEYGU Stage 15 Profile D3 (10/13 = 76.92% Faulty Nodes)</strong></td>
+      <td class="num"><strong>13 (10 bad)</strong></td>
+      <td><strong>0 quantum (serialized payload)</strong></td>
+      <td class="num"><i>C</i>(13,3) = 286 consensus</td>
+      <td class="num"><strong>20/20 (18.92 ms mean, 20.53 max)</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>6. Live 156-Qubit Superconducting QPU Primitives (<code>ibm_fez</code>)</h2>
+<p>While 256-bit group operations exceed current physical processors, low-width reversible building blocks can be evaluated on physical superconducting hardware. We analyzed 16 circuits &times; 4,096 shots = <strong>65,536 hardware shots</strong> executed on IBM&rsquo;s 156-qubit Heron r2 processor (<code>ibm_fez</code>) across three small-circuit experiments. Theorem 19 checks the compiled two-qubit gate reduction ratios.</p>
+<ol>
+  <li><strong>Adder compilation.</strong> Standard controlled-Cuccaro addition requires two 3-controlled <code>MCX</code> gates per bit (one in controlled <code>MAJ</code> and one in controlled <code>UMA</code>). Running uncontrolled <code>MAJ(c, b, a)</code> forward and replacing controlled <code>UMA</code> with the 4-gate cell <code>CCX(b, c, a); CCX(en, c, b); CX(a, c); CX(a, b)</code> eliminates every 3-controlled gate while restoring <code>(a, c)</code> and writing <code>b &oplus; en &middot; (a &oplus; c)</code> (checked over all 16 basis states in Theorem 22). On <code>ibm_fez</code>, this cut compiled native Heron <code>CZ</code> count from <strong>329 to 122 <code>CZ</code> gates (2.70&times; reduction)</strong> at 2-bit width (and from 542 to 205 <code>CZ</code>, 2.64&times;, at 3-bit width), while hardware Bhattacharyya output fidelity <i>F<sub>B</sub></i> rose from 0.3312 to <strong>0.4946 (+16.34 percentage points, +49.3% relative gain)</strong>.</li>
+  <li><strong>Mid-circuit recycling.</strong> Dynamic <code>if_else</code> mid-circuit measurement and reset achieved <strong>96.73%&ndash;98.73% clean <code>|0&#x27E9;</code> recycling</strong>. For the slope-10 test circuit, target Fourier peak probability rose from <strong>6.59%</strong> (uncorrected, 6.53% clean-conditioned) to <strong>69.31%</strong> across all shots and <strong>71.30%</strong> conditioned on clean reset (for slope-6: from 7.08% to 69.78% all-shot and 71.62% clean-conditioned; for slope-8: from 6.79% to 60.77% all-shot and 61.37% clean-conditioned), recovering 3/3 test slopes.</li>
+  <li><strong>Small-curve blind sampling.</strong> On the small curve over the field of order 13, six of six histogram targets were recovered. For each of six targets, 200 draws with replacement from its filtered hardware histogram gave a single-draw classification rate. The mean hit rate was 22.33%, corresponding to a mean miss rate of 77.7%. Applying measured phase errors to simulated full-width inputs was a separate classical experiment.</li>
+</ol>
+
+<h2>7. Modeled Timing Limits and Above-Threshold Negative Bounds</h2>
+<p>Assuming a 1 &mu;s code cycle, a distance-24 Pinnacle logical cycle of 26 &mu;s, and 16 serial shots of the 38.80M-Toffoli Stage 7-S profile (each Toffoli budgeted at 6 logical steps with a 29/27 scheduling factor), the modeled upper timing bound is</p>
+<div class="eq"><div class="eq-body"><i>T</i><sub>upper</sub> = 16 &middot; &lceil;(29 &middot; 6 &middot; 38,800,652) / 27&rceil; &middot; 26 &mu;s &approx; 28.89 hours &lt; 29.0 hours.</div><div class="eq-num">(7)</div></div>
+<p>For these Stage 7-G/7-S arithmetic profiles, the assumed schedule gives 22.4 to 28.9 hours. Theorem 13 checks its upper numerical value against 104,400 s. This is a schedule-only estimate, not a bound on time to recover a key: it does not include failed sampling attempts, post-selection yield, or an established full-attack success probability. It cannot be transferred to the 797-wire layout or to every row of Table 2.</p>
+<p>Two error-budget calculations illustrate limitations of specific models (Theorem 20 checks the numerical inequalities). If four T states are consumed per counted Toffoli and each has error probability greater than 2 &times; 10<sup>&minus;8</sup>, 38.80M Toffolis give an expected T-fault count above 3; the 1.62B profile gives above 129. This expectation alone neither proves attack failure nor makes post-selection the only remedy. In the separate above-threshold model at physical error rate 5 &times; 10<sup>&minus;3</sup>, the expected count exceeds 1,146 logical faults per shot. Translating that into a clean-shot probability requires an error-distribution assumption; no literal zero-probability conclusion follows from the mean alone.</p>
+
+<h2>8. Verification Scope and Reproduction</h2>
+<p>Appendix A contains 22 named theorems checked with Lean 4.35.0 and no external libraries. Each printed axiom dependency list is empty. Table 5A states their scope. A checked accounting formula proves the value of that formula; it does not prove that an implementation has the claimed cost unless its gate sequence is connected to the formula. The Python companion adds exact binary CSS row checks and ranks, rational selection counts, and a deterministic summary of the reported register and Toffoli equations. Neither file executes the full GPU solver or establishes a physical attack.</p>
+
+<table class="academic" id="evidence">
+<caption><strong>Table 5A.</strong> Claim-to-evidence map. Numbers refer to Appendix A theorems.</caption>
+<thead><tr><th>Claim</th><th>Checked evidence</th><th>Scope or remaining assumption</th></tr></thead>
+<tbody>
+<tr><td>797/806 core-wire sums and costs</td><td>2, 7, 8, 21; finite gate tests</td><td>Assigned constants and register sums; not a formal gate-emitter equivalence proof.</td></tr>
+<tr><td>Packing and tick budget</td><td>3, 21; Proposition 1</td><td>Packing invariant and correspondence to the Euclidean-round model are assumed, not proved for all reachable states.</td></tr>
+<tr><td>Sentinel and branch encoding</td><td>4, 5, 6</td><td>Identity, subtraction bound, and finite encoding; arithmetic branch predicates need a separate proof.</td></tr>
+<tr><td>Compressor and UMA cell</td><td>22: all 1,024 and 16 basis states</td><td>Exhaustive checks of these finite gate circuits; not the whole point adder.</td></tr>
+<tr><td>CSS [[2842,808]] / [[2900,824]]</td><td>10, 11; Python row-overlap and rank checks</td><td>Ranks and allocation only; distances, decoding, and logical gate failure rates are not established.</td></tr>
+<tr><td>Filtering and recovery</td><td>14, 15, 16, 17; Tables 3 and 4</td><td>Selected identities and combinations; recovery counts are conditional finite simulations.</td></tr>
+<tr><td>Distribution and hardware</td><td>18, 19; small IBM experiments</td><td>Accounting and gate ratios; no full-width quantum run or multi-QPU deployment.</td></tr>
+</tbody></table>
+<p><strong>Reproduction boundary.</strong> The public supplement reproduces the checks just listed. It does not contain the full point-addition emitter, GPU implementation, or complete raw hardware histograms. Their benchmark observations are reported here as archived results, not as independently reproduced results of the public supplement. A complete group oracle, a joint phase-sampling validation including rejected records, and an error-corrected execution schedule are needed before claiming an end-to-end attack.</p>
+
+<table class="academic hash-table">
+  <caption><strong>Table 5B.</strong> SHA-256 digest of the Lean file reproduced in Appendix A. The supplementary ZIP also contains the Python checker and scope notes.</caption>
+  <thead>
+    <tr>
+      <th>Public Verification Artifact</th>
+      <th>Location</th>
+      <th>SHA-256 Digest</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="highlight">
+      <td>TeyguSecp256k1PublicVerified.lean (22/22 zero-axiom)</td>
+      <td>Appendix A (full text)</td>
+      <td>b6cd694baf29921d71105606a643195306ce69a93bf5ac0e6ed1f2428349d5de</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>References</h2>
+<div class="refs">
+  <ol>
+    <li>M. Roetteler, M. Naehrig, K. M. Svore, and K. Lauter, &ldquo;Quantum resource estimates for computing elliptic curve discrete logarithms,&rdquo; in <em>ASIACRYPT 2017</em>, LNCS 10625, pp. 241&ndash;270, 2017 (<a href="https://eprint.iacr.org/2017/598"><code>https://eprint.iacr.org/2017/598</code></a>).</li>
+    <li>T. H&auml;ner, S. Jaques, M. Naehrig, M. Roetteler, and M. Soeken, &ldquo;Improved quantum circuits for elliptic curve discrete logarithms,&rdquo; in <em>PQCrypto 2020</em>, LNCS 12100, pp. 425&ndash;444, 2020 (<a href="https://eprint.iacr.org/2020/077"><code>https://eprint.iacr.org/2020/077</code></a>).</li>
+    <li>R. Babbush, A. Zalcman, C. Gidney, M. Broughton, T. Khattar, H. Neven, T. Bergamaschi, J. Drake, and D. Boneh, &ldquo;Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities: Resource Estimates and Mitigations,&rdquo; <code>arXiv:2603.28846</code>, Mar. 2026 (<a href="https://arxiv.org/abs/2603.28846"><code>https://arxiv.org/abs/2603.28846</code></a>, abstract).</li>
+    <li>C. Chevignard, P.-A. Fouque, and A. Schrottenloher, &ldquo;Reducing the Number of Qubits in Quantum Discrete Logarithms on Elliptic Curves,&rdquo; in <em>EUROCRYPT 2026</em>, IACR <code>ePrint 2026/280</code>, 2026 (<a href="https://eprint.iacr.org/2026/280"><code>https://eprint.iacr.org/2026/280</code></a>, Table 8).</li>
+    <li>H. Luo, Z. Yang, J. Luo, Z. Wang, Y. Su, X. Sun, L. Li, and T. Li, &ldquo;Quantum Algorithm for Elliptic Curve Discrete Logarithms with Space-Efficient Point Addition,&rdquo; <code>arXiv:2607.13816</code>, Jul.&ndash;Sept. 2026 (<a href="https://arxiv.org/abs/2607.13816"><code>https://arxiv.org/abs/2607.13816</code></a>).</li>
+    <li>T. J. Yoder et al. (IBM Quantum), &ldquo;Tour de gross: A modular quantum computer based on bivariate bicycle codes,&rdquo; <code>arXiv:2506.03094</code>, 2025 (<a href="https://arxiv.org/abs/2506.03094"><code>https://arxiv.org/abs/2506.03094</code></a>, Eq. 1).</li>
+    <li>P. Webster et al. (Iceberg Quantum), &ldquo;The Pinnacle Architecture: Reducing the cost of breaking RSA-2048 to 100 000 physical qubits using quantum LDPC codes,&rdquo; <code>arXiv:2602.11457v2</code>, 2026 (<a href="https://arxiv.org/abs/2602.11457"><code>https://arxiv.org/abs/2602.11457</code></a>).</li>
+    <li>M. Cain, Q. Xu, R. King, L. R. B. Picard, H. Levine, M. Endres, J. Preskill, H.-Y. Huang, and D. Bluvstein, &ldquo;Shor&rsquo;s algorithm is possible with as few as 10,000 reconfigurable atomic qubits,&rdquo; <code>arXiv:2603.28627</code>, Mar. 2026 (<a href="https://arxiv.org/abs/2603.28627"><code>https://arxiv.org/abs/2603.28627</code></a>).</li>
+    <li>D. Bluvstein et al., &ldquo;Logical quantum processor based on reconfigurable atom arrays,&rdquo; <em>Nature</em>, vol. 626, pp. 58&ndash;65, 2024. <a href="https://pubmed.ncbi.nlm.nih.gov/38056497/"><code>https://pubmed.ncbi.nlm.nih.gov/38056497/</code></a></li>
+    <li>H. J. Manetsch et al., &ldquo;A tweezer array with 6,100 highly coherent atomic qubits,&rdquo; <em>Nature</em>, 2025 (<a href="https://arxiv.org/abs/2403.12021"><code>https://arxiv.org/abs/2403.12021</code></a>).</li>
+    <li>T. Khattar, A. Zalcman, M. Eker&aring;, R. Babbush, and C. Gidney, &ldquo;Quantum attacks on elliptic curve cryptography within the block times of most cryptocurrencies,&rdquo; <code>arXiv:2612.13694</code>, Dec. 2026 (<a href="https://arxiv.org/abs/2612.13694"><code>https://arxiv.org/abs/2612.13694</code></a>).</li>
+    <li>A. Schrottenloher, &ldquo;Optimized Point Addition Circuits for Elliptic Curve Discrete Logarithms,&rdquo; <code>arXiv:2606.02235</code>, Jun. 2026 (<a href="https://arxiv.org/abs/2606.02235"><code>https://arxiv.org/abs/2606.02235</code></a>, Tables 1 and 2: point-addition and complete-run costs).</li>
+    <li>C. Gidney, &ldquo;Halving the cost of quantum addition,&rdquo; <em>Quantum</em>, vol. 2, p. 74, 2018. <a href="https://quantum-journal.org/papers/q-2018-06-18-74/"><code>https://quantum-journal.org/papers/q-2018-06-18-74/</code></a></li>
+    <li>M. Eker&aring;, &ldquo;On post-processing in the quantum algorithm for computing short discrete logarithms,&rdquo; <em>Designs, Codes and Cryptography</em>, vol. 88, no. 11, pp. 2313&ndash;2335, 2020 (<a href="https://doi.org/10.1007/s10623-020-00783-2"><code>https://doi.org/10.1007/s10623-020-00783-2</code></a>).</li>
+    <li>T. H&auml;ner et al., &ldquo;Computing 256-bit elliptic curve discrete logarithms in 26 days on a fault-tolerant trapped-ion quantum computer with 20,000 qubits,&rdquo; <code>arXiv:2609.05625v1</code>, Sept. 2026 (<a href="https://arxiv.org/abs/2609.05625"><code>https://arxiv.org/abs/2609.05625</code></a>).</li>
+    <li>M. Eker&aring;, &ldquo;Quantum algorithms for computing general discrete logarithms and orders with tradeoffs,&rdquo; <em>Journal of Mathematical Cryptology</em>, vol. 15, pp. 359&ndash;407, 2021 (<a href="https://doi.org/10.1515/jmc-2020-0006"><code>https://doi.org/10.1515/jmc-2020-0006</code></a>).</li>
+  </ol>
+</div>
+
+<div class="appendix-section">
+  <h2>Appendix A. Standalone Zero-Axiom Lean 4.35.0 Verification Script (<code>TeyguSecp256k1PublicVerified.lean</code>)</h2>
+  <p>The complete 622-line Lean 4.35.0 formal proof script (SHA-256: <code>b6cd694baf29921d71105606a643195306ce69a93bf5ac0e6ed1f2428349d5de</code>) is reproduced verbatim below so that this PDF remains self-contained. Copy the listing into <code>TeyguSecp256k1PublicVerified.lean</code> and execute <code>lean TeyguSecp256k1PublicVerified.lean</code> with Lean 4.35.0 (zero external dependencies) to machine-check the 22 named theorems and their <code>#print axioms</code> audit. Their interpretation is limited to Table 5A.</p>
+  <pre class="lean-appendix">/-
+  TEYGU Security Research (https://teygu.com/en/research)
+  Selected Formal Checks for secp256k1 Resource Accounting
+  Register Sums, Conditional Identities, Gate-Count Summations,
+  Allocation Formulas, Subset Combinatorics, and Cost Splits (Lean 4.35.0)
+
+  Verification Command (Lean 4.35.0, zero external libraries):
+    lean TeyguSecp256k1PublicVerified.lean
+
+  Axiom Audit:
+    All 22 theorems below are proved constructively with ZERO axioms
+    (0 `sorryAx`, 0 `Classical.choice`, 0 `propext`, 0 `Quot.sound`).
+-/
+
+namespace TeyguSecp256k1PublicVerified
+
+/-- secp256k1 base field prime `p = 2^256 - 2^32 - 977`. -/
+def SECP_P : Nat :=
+  0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F
+
+/-- secp256k1 group order `n`. -/
+def SECP_N : Nat :=
+  0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+
+/-- Hasse gap `eps_n = 2^256 - n`. -/
+def EPS_N : Nat :=
+  2 ^ 256 - SECP_N
+
+/-- Exact integer ceiling division for positive divisor `b`. -/
+def ceilDiv (a b : Nat) : Nat :=
+  (a + b - 1) / b
+
+/-- Constructive binomial coefficient `C(n, k)` without rationals or axioms. -/
+def binomLoop (n : Nat) : Nat → Nat → Nat → Nat
+  | 0, _, acc =&gt; acc
+  | rem + 1, i, acc =&gt; binomLoop n rem (i + 1) (acc * (n - i) / (i + 1))
+
+def binom (n k : Nat) : Nat :=
+  if k &gt; n then 0 else binomLoop n (min k (n - k)) 0 1
+
+/-- Signed-window QROM lookup Toffoli cost for window width `w &gt;= 1`. -/
+def qromCost (w : Nat) : Nat :=
+  3 * (2 ^ (w - 1)) + 512
+
+/-- Stage 15 in-place 4-bit STATE4 branch encoding (`ACT_CODE[0..8]`). -/
+def actCode : Nat → Nat
+  | 0 =&gt; 0
+  | 1 =&gt; 1
+  | 2 =&gt; 2
+  | 3 =&gt; 4
+  | 4 =&gt; 5
+  | 5 =&gt; 8
+  | 6 =&gt; 9
+  | 7 =&gt; 3
+  | 8 =&gt; 6
+  | _ =&gt; 15
+
+/-- Exact bit test `(x &gt;&gt; k) &amp; 1`. -/
+def bitAt (x k : Nat) : Nat :=
+  (x / (2 ^ k)) % 2
+
+/-- Neutral-atom LP-qLDPC memory-zone physical qubit count `N_m = n + (n - k) / 2`
+    (Cain et al., arXiv:2603.28627). -/
+def neutralAtomMemZone (n k : Nat) : Nat :=
+  n + (n - k) / 2
+
+/-- IBM Tour de gross modular superconducting physical qubit equation
+    (Yoder et al., arXiv:2506.03094 Eq. 1): `M * (c + u + a) - a + F * (f + a')`. -/
+def tdgPhys (M c u a F f ap : Nat) : Nat :=
+  M * (c + u + a) - a + F * (f + ap)
+
+/-- Iceberg Pinnacle Generalized Bicycle processing block physical qubits
+    (Webster et al., arXiv:2602.11457v2 Table 2): `2*n + 4*n_g + 4*n_b`. -/
+def pinnaclePb (n ng nb : Nat) : Nat :=
+  2 * n + 4 * ng + 4 * nb
+
+/-- Iceberg Pinnacle Magic Engine physical qubits (arXiv:2602.11457v2 Eq. 4). -/
+def pinnacleMe (ncb ng na da nalpha : Nat) : Nat :=
+  ncb + 10 * ng + 30 * (na + da - 1) + nalpha
+
+/-- Iceberg Pinnacle Magic Engine distillation latency in code cycles (Eq. 10). -/
+def pinnacleTme (da r : Nat) : Nat :=
+  max (2 * da + 4 * r) (max (10 + 4 * r) (da + 10 + 3 * r))
+
+/-- Iceberg Pinnacle single processing unit + magic engine physical qubits (Eq. 12). -/
+def pinnacleTotal (N k npb nme : Nat) : Nat :=
+  ceilDiv N k * npb + nme
+
+/-- Pure constructive helpers (zero stdlib axioms). -/
+theorem zero_add_pure : ∀ a : Nat, 0 + a = a
+  | 0 =&gt; rfl
+  | a + 1 =&gt; congrArg Nat.succ (zero_add_pure a)
+
+theorem succ_add_pure : ∀ a b : Nat, (a + 1) + b = (a + b) + 1
+  | _, 0 =&gt; rfl
+  | a, b + 1 =&gt; congrArg Nat.succ (succ_add_pure a b)
+
+theorem add_comm_pure : ∀ a b : Nat, a + b = b + a
+  | a, 0 =&gt; (zero_add_pure a).symm
+  | a, b + 1 =&gt; Eq.trans rfl (Eq.trans (congrArg Nat.succ (add_comm_pure a b)) (succ_add_pure b a).symm)
+
+theorem lt_of_add_lt_add_right_pure : ∀ (a b c : Nat), a + c &lt; b + c → a &lt; b
+  | _, _, 0, h =&gt; h
+  | a, b, c + 1, h =&gt; lt_of_add_lt_add_right_pure a b c (Nat.le_of_succ_le_succ h)
+
+theorem succ_sub_succ_pure : ∀ (m n : Nat), (m + 1) - (n + 1) = m - n
+  | _, 0 =&gt; rfl
+  | m, n + 1 =&gt; congrArg Nat.pred (succ_sub_succ_pure m n)
+
+theorem add_sub_cancel_pure : ∀ (a b : Nat), a + b - b = a
+  | _, 0 =&gt; rfl
+  | a, b + 1 =&gt; Eq.trans (succ_sub_succ_pure (a + b) b) (add_sub_cancel_pure a b)
+
+theorem sub_add_cancel_pure : ∀ (u v : Nat), v ≤ u → u - v + v = u
+  | _, 0, _ =&gt; rfl
+  | 0, _ + 1, h =&gt; False.elim (Nat.not_succ_le_zero _ h)
+  | u + 1, v + 1, h =&gt;
+    have h1 : (u + 1 - (v + 1)) + v = u - v + v := congrArg (· + v) (succ_sub_succ_pure u v)
+    congrArg Nat.succ (Eq.trans h1 (sub_add_cancel_pure u v (Nat.le_of_succ_le_succ h)))
+
+theorem add_mul_pure : ∀ (a b c : Nat), (a + b) * c = a * c + b * c
+  | _, _, 0 =&gt; rfl
+  | a, b, c + 1 =&gt;
+    have ih : (a + b) * c = a * c + b * c := add_mul_pure a b c
+    calc (a + b) * (c + 1)
+      _ = (a + b) * c + (a + b) := rfl
+      _ = (a * c + b * c) + (a + b) := congrArg (· + (a + b)) ih
+      _ = a * c + (b * c + (a + b)) := Nat.add_assoc (a * c) (b * c) (a + b)
+      _ = a * c + ((b * c + a) + b) := congrArg (a * c + ·) (Nat.add_assoc (b * c) a b).symm
+      _ = a * c + ((a + b * c) + b) := congrArg (fun x =&gt; a * c + (x + b)) (Nat.add_comm (b * c) a)
+      _ = a * c + (a + (b * c + b)) := congrArg (a * c + ·) (Nat.add_assoc a (b * c) b)
+      _ = (a * c + a) + (b * c + b) := (Nat.add_assoc (a * c) a (b * c + b)).symm
+
+theorem mul_assoc_pure : ∀ (a b c : Nat), (a * b) * c = a * (b * c)
+  | _, _, 0 =&gt; rfl
+  | a, b, c + 1 =&gt;
+    calc (a * b) * (c + 1)
+      _ = (a * b) * c + a * b := rfl
+      _ = a * (b * c) + a * b := congrArg (· + a * b) (mul_assoc_pure a b c)
+      _ = (b * c) * a + b * a :=
+        Eq.trans (congrArg (· + a * b) (Nat.mul_comm a (b * c)))
+                 (congrArg ((b * c) * a + ·) (Nat.mul_comm a b))
+      _ = (b * c + b) * a := (add_mul_pure (b * c) b a).symm
+      _ = a * (b * c + b) := Nat.mul_comm (b * c + b) a
+
+/-- Pure constructive mod-2 reduction without stdlib `propext`. -/
+def mod2Pure : Nat → Nat
+  | 0 =&gt; 0
+  | 1 =&gt; 1
+  | n + 2 =&gt; mod2Pure n
+
+theorem double_mod2_zero_pure : ∀ x : Nat, mod2Pure (x + x) = 0
+  | 0 =&gt; rfl
+  | x + 1 =&gt;
+    have hstep : (x + 1) + (x + 1) = (x + x) + 2 :=
+      congrArg Nat.succ (succ_add_pure x x)
+    Eq.trans (congrArg mod2Pure hstep) (double_mod2_zero_pure x)
+
+theorem two_mul_eq_add_pure : ∀ s : Nat, 2 * s = s + s
+  | 0 =&gt; rfl
+  | s + 1 =&gt;
+    calc 2 * (s + 1)
+      _ = 2 * s + 2 := rfl
+      _ = (s + s) + 2 := congrArg (· + 2) (two_mul_eq_add_pure s)
+      _ = ((s + s) + 1) + 1 := rfl
+      _ = ((s + 1) + s) + 1 := congrArg Nat.succ (succ_add_pure s s).symm
+      _ = (s + 1) + (s + 1) := rfl
+
+theorem two_mul_mod2_zero_pure (s : Nat) : mod2Pure (2 * s) = 0 :=
+  Eq.trans (congrArg mod2Pure (two_mul_eq_add_pure s)) (double_mod2_zero_pure s)
+
+theorem two_mul_add1_mod2_one_pure : ∀ s : Nat, mod2Pure (2 * s + 1) = 1
+  | 0 =&gt; rfl
+  | s + 1 =&gt;
+    have hstep : 2 * (s + 1) + 1 = (2 * s + 1) + 2 := rfl
+    Eq.trans (congrArg mod2Pure hstep) (two_mul_add1_mod2_one_pure s)
+
+theorem two_mul_sub_odd_mod2_one_pure : ∀ (s k : Nat), k &lt; s → mod2Pure (2 * s - (2 * k + 1)) = 1
+  | 0, k, h =&gt; False.elim (Nat.not_succ_le_zero k h)
+  | s + 1, 0, _ =&gt;
+    have h1 : 2 * (s + 1) - 1 = 2 * s + 1 := rfl
+    Eq.trans (congrArg mod2Pure h1) (two_mul_add1_mod2_one_pure s)
+  | s + 1, k + 1, h =&gt;
+    have hsub1 : (2 * s + 2) - (2 * k + 3) = (2 * s + 1) - (2 * k + 2) :=
+      succ_sub_succ_pure (2 * s + 1) (2 * k + 2)
+    have hsub2 : (2 * s + 1) - (2 * k + 2) = 2 * s - (2 * k + 1) :=
+      succ_sub_succ_pure (2 * s) (2 * k + 1)
+    Eq.trans (congrArg mod2Pure (Eq.trans hsub1 hsub2))
+             (two_mul_sub_odd_mod2_one_pure s k (Nat.le_of_succ_le_succ h))
+
+/-- Theorem 1: secp256k1 256-bit parameter checks, odd prime modulus, and Hasse gap bound. -/
+theorem thm01_secp256k1_field_and_order_bounds :
+    SECP_P + 2 ^ 32 + 977 = 2 ^ 256 ∧
+    SECP_P % 2 = 1 ∧
+    SECP_N &lt; 2 ^ 256 ∧
+    2 ^ 255 &lt; SECP_N ∧
+    SECP_N + EPS_N = 2 ^ 256 ∧
+    EPS_N &lt; 2 ^ 129 := by
+  decide
+
+/-- Theorem 2: Stage 15 wire-by-wire register budget (`797` / `806` core), disjoint `MUL_POOL17`
+    (`797 - 780 = 17` clean wires during OutOfPlaceModMul), windowed widths, and module counts. -/
+def W_RHOLD : Nat := 256
+def W_R1 : Nat := 258
+def W_R2 : Nat := 258
+def W_SCNT : Nat := 8
+def W_TCAP : Nat := 9
+def W_PAR : Nat := 1
+def W_STATE4 : Nat := 4
+def W_SCRATCH : Nat := 3
+def W_TREE : Nat := 9
+
+def STAGE15U_CORE : Nat := W_RHOLD + W_R1 + W_R2 + W_SCNT + W_TCAP + W_PAR + W_STATE4 + W_SCRATCH
+def STAGE15F_CORE : Nat := STAGE15U_CORE + W_TREE
+
+theorem thm02_stage15_register_map_and_mul_pool17 :
+    STAGE15U_CORE = 797 ∧
+    STAGE15U_CORE + 1 = 798 ∧ 798 &lt; 800 ∧
+    STAGE15U_CORE + 11 = 808 ∧
+    STAGE15F_CORE = 806 ∧
+    STAGE15F_CORE + 1 = 807 ∧ 807 ≤ 808 ∧
+    STAGE15F_CORE + 17 = 823 ∧ 823 ≤ 824 ∧
+    (256 + 256 + 256 + 11 + 1 = 780) ∧
+    (780 + 17 = STAGE15U_CORE) ∧
+    ceilDiv 798 11 = 73 ∧ ceilDiv 807 11 = 74 ∧
+    ceilDiv 808 11 = 74 ∧ ceilDiv 823 11 = 75 ∧
+    ceilDiv 799 12 = 67 ∧ ceilDiv 808 12 = 68 ∧
+    ceilDiv 809 12 = 68 ∧ ceilDiv 824 12 = 69 := by
+  decide
+
+/-- Theorem 3: Non-overlap follows IF the packing invariant h holds; counter capacity.
+    This theorem does not show that the EEA preserves h. -/
+theorem thm03_dual_end_258_non_overlap_and_tick_bound (len_u tcap : Nat) (h : len_u + tcap ≤ 257) :
+    len_u + (tcap + 1) ≤ 258 ∧
+    8 + 3 = 11 ∧
+    1756 &lt; 2 ^ 11 := by
+  refine ⟨?_, by decide, by decide⟩
+  exact Eq.mp (congrArg (· ≤ 258) (Nat.add_assoc len_u tcap 1)) (Nat.succ_le_succ h)
+
+/-- Theorem 4: Universal odd-sentinel identity eliminating the 8-wire `JCNT` shift counter. -/
+theorem thm04_odd_sentinel_jcnt_elimination (top1 S : Nat) :
+    (2 * top1 + 1) * 2 ^ S - 2 ^ S = top1 * 2 ^ (S + 1) ∧
+    ((2 * 0 + 1) * 2 ^ 0) / (2 ^ 0) % 2 = 1 ∧
+    ((2 * 0xABCDEF + 1) * 2 ^ 64) / (2 ^ 64) % 2 = 1 ∧
+    ((2 * 0x123456789 + 1) * 2 ^ 255) / (2 ^ 255) % 2 = 1 := by
+  refine ⟨?_, by decide, by decide, by decide⟩
+  have h1 : (2 * top1 + 1) * 2 ^ S = 2 * top1 * 2 ^ S + 2 ^ S :=
+    Eq.trans (add_mul_pure (2 * top1) 1 (2 ^ S)) (congrArg (2 * top1 * 2 ^ S + ·) (Nat.one_mul (2 ^ S)))
+  have h2 : (2 * top1 + 1) * 2 ^ S - 2 ^ S = 2 * top1 * 2 ^ S :=
+    Eq.trans (congrArg (· - 2 ^ S) h1) (add_sub_cancel_pure (2 * top1 * 2 ^ S) (2 ^ S))
+  have h3 : 2 * top1 * 2 ^ S = top1 * 2 ^ (S + 1) := by
+    calc 2 * top1 * 2 ^ S
+      _ = top1 * 2 * 2 ^ S := congrArg (· * 2 ^ S) (Nat.mul_comm 2 top1)
+      _ = top1 * (2 * 2 ^ S) := mul_assoc_pure top1 2 (2 ^ S)
+      _ = top1 * (2 ^ S * 2) := congrArg (top1 * ·) (Nat.mul_comm 2 (2 ^ S))
+      _ = top1 * 2 ^ (S + 1) := rfl
+  exact Eq.trans h2 h3
+
+/-- Theorem 5: Branch 2 leading quotient identity (`q_S = 1`) and Step C Branch 6/7 disjointness. -/
+theorem thm05_branch2_leading_quotient_one_and_stepc_disjoint
+    (u v top2 scaled_top1 : Nat) (hle : v ≤ u) (hlt : u &lt; v + v) :
+    u - v &lt; v ∧ ((top2 &lt; scaled_top1 ∧ scaled_top1 ≤ top2) → False) := by
+  refine ⟨?_, ?_⟩
+  · have h1 : u - v + v &lt; v + v := Eq.mp (congrArg (· &lt; v + v) (sub_add_cancel_pure u v hle).symm) hlt
+    exact lt_of_add_lt_add_right_pure (u - v) v v h1
+  · intro h
+    exact Nat.not_le_of_gt h.1 h.2
+
+/-- Theorem 6: In-place 4-bit `STATE4` 9-branch bijection (`ACT_CODE[0..8]`) freeing `s1, s2`
+    as clean scratch wires whenever `s3 = 1` (Branches 5 and 6) and verifying Step-A close masks. -/
+theorem thm06_state4_nine_branch_inplace_bijection :
+    (∀ i : Fin 9, actCode i.val &lt; 16) ∧
+    (∀ i j : Fin 9, actCode i.val = actCode j.val → i = j) ∧
+    (∀ i : Fin 9, (bitAt (actCode i.val) 3 = 1) ↔ (i.val = 5 ∨ i.val = 6)) ∧
+    (∀ i : Fin 9, bitAt (actCode i.val) 3 = 1 →
+        bitAt (actCode i.val) 1 = 0 ∧ bitAt (actCode i.val) 2 = 0) ∧
+    (∀ i : Fin 9, (bitAt (actCode i.val) 3 = 0 ∧ bitAt (actCode i.val) 1 = 1 ∧
+        (bitAt (actCode i.val) 2 + bitAt (actCode i.val) 0) % 2 = 1) ↔ (i.val = 7 ∨ i.val = 8)) ∧
+    (∀ i : Fin 9, (bitAt (actCode i.val) 2 = 1 ∧ bitAt (actCode i.val) 1 = 0) ↔
+        (i.val = 3 ∨ i.val = 4)) ∧
+    (∀ i : Fin 9, (bitAt (actCode i.val) 3 = 0 ∧ bitAt (actCode i.val) 2 = 0 ∧
+        (bitAt (actCode i.val) 1 + bitAt (actCode i.val) 0) % 2 = 1) ↔ (i.val = 1 ∨ i.val = 2)) := by
+  decide
+
+/-- Theorem 7: Exact 27-step reversible EC point-addition and windowed full-shot Toffoli
+    derivations for `Stage 15-U` (`1,642,265,186`/add, `39,414.46M`/shot) and
+    `Stage 15-F` (`360,954,130`/add, `5,417.33M`/shot). -/
+def T_MAX : Nat := 1756
+def T_INIT : Nat := 1280
+def T_EXIT : Nat := 768
+def T_TICK_U : Nat := 229621
+def T_TICK_F : Nat := 47202
+def T_MUL : Nat := 3672208
+def T_SQR : Nat := 3672208
+def T_PRE : Nat := 4608
+def T_DXN : Nat := 512
+def T_R1R2 : Nat := 7858
+def T_S3XT : Nat := 2304
+def T_NEGH : Nat := 512
+def T_POST : Nat := 4608
+
+def stage15EcAddToff (tTick : Nat) : Nat :=
+  4 * T_MAX * tTick + 4 * (T_INIT + T_EXIT) + 6 * T_MUL + 2 * T_SQR +
+  T_PRE + T_DXN + T_R1R2 + T_S3XT + 3 * T_NEGH + T_POST
+
+def QA_15U : Nat := stage15EcAddToff T_TICK_U
+def QA_15F : Nat := stage15EcAddToff T_TICK_F
+
+theorem thm07_stage15_exact_ec_add_and_windowed_shot_toffolis :
+    QA_15U = 1642265186 ∧
+    QA_15F = 360954130 ∧
+    14 + 22 * 11 = 256 ∧ 11 + 5 = 16 ∧
+    2 ^ 14 + 23 * (QA_15U + qromCost 11) + (QA_15U + qromCost 5) = 39414463840 ∧
+    16 + 15 * 16 = 256 ∧
+    2 ^ 16 + 15 * (QA_15F + qromCost 17) = 5417334286 := by
+  decide
+
+/-- Theorem 8: Separate shallow Split-EEA (`Stage 11` / `Stage 7-G` &amp; `7-S`) register width
+    (`1,439q` and `1,183q`), universal Hasse zero-padding preimage uniqueness, and exact
+    low-count (`29.83M` / `29.90M`) and high-noise (`39.56M`) shot Toffoli summations. -/
+def QA_7G : Nat := 1787220
+def QA_7S : Nat := 2092980
+
+theorem thm08_stage11_split_eea_width_and_shot_toffolis
+    (N eps a0 : Nat) (hN : N + eps = 2 ^ 256) (ha_lt : a0 &lt; N) (ha_ge : eps ≤ a0) :
+    (400 / 5) * 8 + 2 * 256 + 14 = 1166 ∧
+    1166 + 17 = 1183 ∧
+    1166 + 256 = 1422 ∧
+    1422 + 17 = 1439 ∧
+    2 ^ 16 + 15 * (QA_7G + qromCost 17) = 29830636 ∧
+    2 ^ 17 + 15 * (QA_7G + qromCost 17) = 29896172 ∧
+    2 ^ 16 + 19 * (QA_7G + qromCost 17) + (QA_7G + qromCost 12) = 39561872 ∧
+    2 ^ 16 + 17 * (QA_7S + qromCost 17) + (QA_7S + qromCost 14) = 41115304 ∧
+    a0 &lt; 2 ^ 256 ∧
+    2 ^ 256 ≤ a0 + N := by
+  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, ?_, ?_⟩
+  · have hle : N ≤ N + eps := Nat.le_add_right N eps
+    have hlt : a0 &lt; N + eps := Nat.lt_of_lt_of_le ha_lt hle
+    exact Eq.subst (motive := fun x =&gt; a0 &lt; x) hN hlt
+  · have h1 : eps + N ≤ a0 + N := Nat.add_le_add_right ha_ge N
+    have h2 : N + eps ≤ a0 + N :=
+      Eq.subst (motive := fun x =&gt; x ≤ a0 + N) (add_comm_pure eps N) h1
+    exact Eq.subst (motive := fun x =&gt; x ≤ a0 + N) hN h2
+
+/-- Theorem 9: Pseudo-Mersenne modular doubling parity (`q = 2*k + 1` odd):
+    no-overflow `2*s` is even (`LSB = 0`) whereas overflow `2*s - q` (`k &lt; s`) is odd (`LSB = 1`),
+    allowing a single CNOT to uncompute the overflow ancilla with 0 Toffolis. -/
+theorem thm09_pseudo_mersenne_double_parity_zero_toffoli (s k : Nat) (hovf : k &lt; s) :
+    mod2Pure (2 * s) = 0 ∧
+    mod2Pure (2 * s - (2 * k + 1)) = 1 := by
+  exact ⟨two_mul_mod2_zero_pure s, two_mul_sub_odd_mod2_one_pure s k hovf⟩
+
+/-- Theorem 10: Underlying addition/parity identities, NOT a CSS matrix rank or distance proof;
+    lifted-product CSS blocklengths (`2,842`, `2,900`, `2,958`, `4,140`). -/
+theorem thm10_lifted_product_ring_commutation_and_blocklengths (a b ell x : Nat) (bit : Bool) :
+    (a + b) % ell = (b + a) % ell ∧
+    mod2Pure (x + x) = 0 ∧
+    xor bit bit = false ∧
+    (3 * 3 + 7 * 7) * 49 = 2842 ∧
+    (3 * 3 + 7 * 7) * 50 = 2900 ∧
+    (3 * 3 + 7 * 7) * 51 = 2958 ∧
+    (3 * 3 + 6 * 6) * 92 = 4140 := by
+  refine ⟨congrArg (· % ell) (add_comm_pure a b), double_mod2_zero_pure x, ?_, by decide, by decide, by decide, by decide⟩
+  cases bit &lt;;&gt; rfl
+
+/-- Theorem 11: Neutral-atom physical qubit totals across low-noise (`5,633`, `5,712`, `5,791`)
+    and high-noise (`9,742`, `9,909`, `11,203`, `13,255`) 4-zone architectures. -/
+theorem thm11_neutral_atom_physical_qubit_thresholds :
+    367 + 513 + 894 = 1774 ∧
+    neutralAtomMemZone 2842 808 = 3859 ∧
+    3859 + 1774 = 5633 ∧
+    5633 &lt; 6000 ∧ 798 ≤ 808 ∧ 807 ≤ 808 ∧
+    neutralAtomMemZone 2900 824 + 1774 = 5712 ∧
+    neutralAtomMemZone 2958 840 + 1774 = 5791 ∧
+    neutralAtomMemZone 4140 868 + 1609 + 513 + 1844 = 9742 ∧
+    5913 + 1609 + 513 + 1874 = 9909 ∧
+    7177 + 1609 + 513 + 1904 = 11203 ∧
+    7177 + 1609 + 2565 + 1904 = 13255 := by
+  decide
+
+/-- Theorem 12: IBM Tour de gross (`arXiv:2506.03094`) superconducting physical qubit counts. -/
+theorem thm12_ibm_bicycle_superconducting_physical_qubits :
+    ceilDiv 798 11 = 73 ∧ 73 * 11 ≥ 798 ∧ 72 * 11 &lt; 798 ∧
+    tdgPhys 73 288 90 22 1 810 13 = 30001 ∧
+    tdgPhys 74 288 90 22 1 810 13 = 30401 ∧
+    tdgPhys 75 288 90 22 1 810 13 = 30801 ∧
+    tdgPhys 108 288 90 22 1 810 13 = 44001 ∧
+    ceilDiv 1439 11 = 131 ∧
+    tdgPhys 131 288 90 22 1 810 13 = 53201 ∧
+    tdgPhys 73 576 158 34 1 18600 49 = 74679 ∧
+    tdgPhys 108 576 158 34 1 18600 49 = 101559 ∧
+    tdgPhys 131 576 158 34 1 18600 49 = 119223 := by
+  decide
+
+/-- Theorem 13: Iceberg Pinnacle Generalized Bicycle (`arXiv:2602.11457v2`) physical qubit totals
+    and `&lt; 29 h` upper modeled timing scenario (`16` serial shots at `d = 24`, `t_c = 1 us`). -/
+theorem thm13_pinnacle_gb_physical_qubits_and_sub29h_runtime :
+    pinnaclePb 126 31 19 = 452 ∧
+    pinnaclePb 254 57 31 = 860 ∧
+    pinnaclePb 510 99 51 = 1620 ∧
+    pinnacleMe 252 31 25 5 375 = 1807 ∧
+    pinnacleMe 1020 99 81 9 750 = 5430 ∧
+    pinnacleTme 9 2 ≤ 24 + 2 ∧
+    pinnacleTme 5 1 ≤ 16 + 2 ∧
+    pinnacleTotal 799 12 452 1807 = 32091 ∧
+    pinnacleTotal 808 12 452 1807 = 32543 ∧
+    pinnacleTotal 809 12 452 1807 = 32543 ∧
+    pinnacleTotal 824 12 452 1807 = 32995 ∧
+    pinnacleTotal 799 14 860 1807 = 51687 ∧
+    pinnacleTotal 799 16 1620 5430 = 86430 ∧
+    16 * ceilDiv (29 * (6 * 38800652)) 27 * 26 &lt; 104400 * 1000000 := by
+  decide
+
+/-- Theorem 14: Exact integer matrix Hadamard conjugation `H Z H = 2 X` and `H X H = 2 Z`. -/
+structure Mat2 where
+  a00 : Int
+  a01 : Int
+  a10 : Int
+  a11 : Int
+deriving DecidableEq
+
+def matMul (A B : Mat2) : Mat2 :=
+  { a00 := A.a00 * B.a00 + A.a01 * B.a10
+    a01 := A.a00 * B.a01 + A.a01 * B.a11
+    a10 := A.a10 * B.a00 + A.a11 * B.a10
+    a11 := A.a10 * B.a01 + A.a11 * B.a11 }
+
+def matScale (c : Int) (A : Mat2) : Mat2 :=
+  { a00 := c * A.a00, a01 := c * A.a01, a10 := c * A.a10, a11 := c * A.a11 }
+
+def H2 : Mat2 := { a00 := 1, a01 := 1, a10 := 1, a11 := -1 }
+def Z2 : Mat2 := { a00 := 1, a01 := 0, a10 := 0, a11 := -1 }
+def X2 : Mat2 := { a00 := 0, a01 := 1, a10 := 1, a11 := 0 }
+
+theorem thm14_hadamard_pauli_conjugation_exact (lam : Nat) :
+    matMul (matMul H2 Z2) H2 = matScale 2 X2 ∧
+    matMul (matMul H2 X2) H2 = matScale 2 Z2 ∧
+    matMul H2 H2 = matScale 2 { a00 := 1, a01 := 0, a10 := 0, a11 := 1 } ∧
+    2 * lam + lam = 3 * lam := by
+  refine ⟨by decide, by decide, by decide, ?_⟩
+  exact (Nat.succ_mul 2 lam).symm
+
+/-- Theorem 15: Finite F_61 point count and a secp256k1 modulus size inequality.
+    No general noise-channel detection probability is proved here. -/
+def countCurvePointsMod61 : Nat :=
+  (List.range 61).foldl (fun acc x =&gt;
+    let rhs := (x * x * x + 7) % 61
+    acc + (List.range 61).foldl (fun a2 y =&gt;
+      if (y * y) % 61 == rhs then a2 + 1 else a2) 0) 0
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 400000 in
+theorem thm15_weierstrass_curve_filter_sparsity :
+    countCurvePointsMod61 &gt; 0 ∧
+    countCurvePointsMod61 * 45 &lt; 61 * 61 ∧
+    2 ^ 255 &lt; SECP_P := by
+  decide
+
+/-- Theorem 16: High-noise `dim = 4` (`3 * 96 = 288 &gt; 256`) outlier-subset combinatorics. -/
+theorem thm16_high_noise_outlier_subset_reduction :
+    3 * 96 = 288 ∧ 288 &gt; 256 ∧
+    binom 40 3 = 9880 ∧
+    binom 6 3 = 20 ∧
+    9880 / 20 = 494 ∧
+    binom 40 5 = 658008 ∧
+    binom 6 5 = 6 ∧
+    (658008 / 6) / 494 ≥ 221 ∧
+    binom 37 3 = 7770 ∧
+    binom 5 3 = 10 ∧
+    binom 37 5 = 435897 ∧
+    435897 / (7770 / 10) ≥ 561 := by
+  decide
+
+/-- Theorem 17: Few-shot Sub-Shor deficit (`2 * 108 = 216`, `40`-bit deficit), `ht26` table
+    capacity (`33,062,337 &lt;= 2^25`), and 32-center shared-spine step reduction (`33` vs `1,024`). -/
+theorem thm17_subshor_deficit_and_shared_spine_geometry :
+    3 * 80 = 240 ∧ 240 + 16 = 256 ∧
+    2 * 116 = 232 ∧ 232 + 24 = 256 ∧
+    2 * 108 = 216 ∧ 216 + 40 = 256 ∧
+    (2 * 256 + 1) * (2 * 511 + 1) = 524799 ∧
+    524799 * (2 * 31 + 1) = 33062337 ∧
+    33062337 ≤ 33554432 ∧
+    1 + 32 = 33 ∧ 33 &lt; 32 * 32 := by
+  decide
+
+/-- Theorem 18: Distributed offline/online pre-key Toffoli split (`28,042,904` offline vs
+    `3,360,596` `D1` `&lt; 11%` and `13,085,688` `D2`), node ratios, and `C(13,3) = 286` consensus. -/
+theorem thm18_distributed_prekey_split_and_consensus :
+    18 + 14 * 17 = 256 ∧
+    2 ^ 18 + 14 * (QA_7G + qromCost 17) = 28042904 ∧
+    1 * (QA_7G + qromCost 20) = 3360596 ∧
+    6 * (QA_7G + qromCost 18) = 13085688 ∧
+    3360596 * 100 &lt; 11 * (28042904 + 3360596) ∧
+    13 * 28 &lt; 37 * 10 ∧
+    2 * 185 = 37 * 10 ∧
+    2 * 65 = 13 * 10 ∧
+    13 - 10 = 3 ∧
+    binom 13 3 = 286 ∧
+    binom 3 3 = 1 := by
+  decide
+
+/-- Theorem 19: Live 156-qubit IBM Heron r2 (`ibm_fez`, `65,536` shots) `CZ` reduction ratios. -/
+theorem thm19_ibm_heron_live_gate_reduction_ratios :
+    16 * 4096 = 65536 ∧
+    122 * 269 &lt; 329 * 100 ∧
+    205 * 264 &lt; 542 * 100 := by
+  decide
+
+/-- Theorem 20: Honest negative bounds (unmitigated Two-Gross `p = 10^-3` budget overflow
+    and above-threshold `p = 5 * 10^-3` saturation `&gt; 1,146` faults/shot). -/
+theorem thm20_honest_negative_error_and_threshold_bounds :
+    4 * 38800652 * 2 &gt; 3 * 100000000 ∧
+    4 * 1618097562 * 2 &gt; 129 * 100000000 ∧
+    11467749440 &gt; 1146000 * 10000 := by
+  decide
+
+/-- Theorem 21: Numerical cutoff used in the conditional Euclidean-round argument (`2 * 3^439 &gt; 2^439 * 3*p`,
+    and the numerical `T_MAX = 4 * 439 = 1,756 &lt; 2^11` cutoff) and exact
+    sub-primitive decomposition of `OutOfPlaceModMul` (`256 * 7,858 + 255 * 6,512 = 3,672,208`). -/
+theorem thm21_potential_1756_and_modmul_decomposition :
+    16 * 27 + 7 = 439 ∧
+    2 * (((3 ^ 16) ^ 27) * (3 ^ 7)) &gt; (((2 ^ 16) ^ 27) * (2 ^ 7)) * (3 * SECP_P) ∧
+    4 * 439 = T_MAX ∧
+    T_MAX &lt; 2 ^ 11 ∧
+    4 ^ 4 &gt; 3 ^ 5 ∧
+    256 * T_R1R2 + 255 * 6512 = T_MUL := by
+  decide
+
+/-- Elementary reversible gate evaluator over packed bitmasks (`X, CX, CCX`) for Theorem 22. -/
+inductive EGate where
+  | X   (a : Nat)
+  | CX  (a b : Nat)
+  | CCX (a b c : Nat)
+
+def flipBit (s k : Nat) : Nat :=
+  let m := 2 ^ k
+  if (s / m) % 2 == 1 then s - m else s + m
+
+def evalGate (s : Nat) : EGate → Nat
+  | .X a       =&gt; flipBit s a
+  | .CX a b    =&gt; if bitAt s a == 1 then flipBit s b else s
+  | .CCX a b c =&gt; if bitAt s a == 1 &amp;&amp; bitAt s b == 1 then flipBit s c else s
+
+def evalCircuit : List EGate → Nat → Nat
+  | [], s      =&gt; s
+  | g :: gs, s =&gt; evalCircuit gs (evalGate s g)
+
+def g5To8Circuit : List EGate :=
+  [ .CX 1 0, .CX 0 2, .CX 3 1, .CCX 2 3 0, .CCX 0 1 3, .CCX 2 3 0, .CX 3 2
+  , .X 4, .CCX 3 4 1, .X 4, .CCX 1 3 4, .CCX 3 5 0, .CCX 0 3 5
+  , .CX 5 3, .CX 5 4, .X 4, .CCX 3 4 5, .X 4
+  , .CX 7 6, .CX 6 8, .CX 9 7, .CCX 8 9 6, .CCX 6 7 9, .CCX 8 9 6, .CX 9 8
+  , .X 2, .CCX 9 2 6, .X 2, .CCX 9 6 2
+  , .X 3, .CCX 9 3 7, .X 3, .CCX 9 7 3
+  , .X 4, .CCX 9 4 8, .X 4, .CCX 9 8 4
+  , .CCX 2 3 5, .CCX 4 5 9, .CCX 2 3 5, .CX 8 5, .CX 5 8 ]
+
+def isValidTritPair (s k : Nat) : Bool :=
+  !(bitAt s k == 0 &amp;&amp; bitAt s (k + 1) == 1)
+
+def isValid5TritMask (s : Nat) : Bool :=
+  isValidTritPair s 0 &amp;&amp; isValidTritPair s 2 &amp;&amp; isValidTritPair s 4 &amp;&amp;
+  isValidTritPair s 6 &amp;&amp; isValidTritPair s 8
+
+def check5TritState (s : Nat) : Bool :=
+  let y := evalCircuit g5To8Circuit s
+  let back := evalCircuit g5To8Circuit.reverse y
+  (back == s) &amp;&amp; (!isValid5TritMask s || y &lt; 256)
+
+/-- Uncontrolled MAJ(c=1, b=2, a=3) followed by 4-gate hybrid UMA(en=0, c=1, b=2, a=3). -/
+def majStep : List EGate := [ .CX 3 2, .CX 3 1, .CCX 1 2 3 ]
+def hybridUma4 : List EGate := [ .CCX 2 1 3, .CCX 0 1 2, .CX 3 1, .CX 3 2 ]
+
+def checkHybridUmaState (s : Nat) : Bool :=
+  let en0 := bitAt s 0
+  let c0  := bitAt s 1
+  let b0  := bitAt s 2
+  let a0  := bitAt s 3
+  let mid := evalCircuit majStep s
+  let out := evalCircuit hybridUma4 mid
+  let majBit := if c0 + b0 + a0 ≥ 2 then 1 else 0
+  let expB := if en0 == 1 then (b0 + a0 + c0) % 2 else b0
+  (bitAt mid 3 == majBit) &amp;&amp; (bitAt out 0 == en0) &amp;&amp;
+  (bitAt out 1 == c0) &amp;&amp; (bitAt out 2 == expB) &amp;&amp; (bitAt out 3 == a0)
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 2000000 in
+/-- Theorem 22: Exhaustive zero-axiom verification of (a) the 42-gate zero-ancilla
+    5-trit -&gt; 8-bit compressor across all 1,024 10-qubit states (bijection + 243 valid
+    states clear wires 8..9), and (b) the 4-gate hybrid UMA adder cell (`ibm_fez`)
+    across all 16 4-qubit basis states. -/
+theorem thm22_reversible_5trit_42gate_and_4gate_uma_verified :
+    g5To8Circuit.length = 42 ∧
+    hybridUma4.length = 4 ∧
+    (List.range 1024).all check5TritState = true ∧
+    (List.range 16).all checkHybridUmaState = true := by
+  decide
+
+end TeyguSecp256k1PublicVerified
+
+#print axioms TeyguSecp256k1PublicVerified.thm01_secp256k1_field_and_order_bounds
+#print axioms TeyguSecp256k1PublicVerified.thm02_stage15_register_map_and_mul_pool17
+#print axioms TeyguSecp256k1PublicVerified.thm03_dual_end_258_non_overlap_and_tick_bound
+#print axioms TeyguSecp256k1PublicVerified.thm04_odd_sentinel_jcnt_elimination
+#print axioms TeyguSecp256k1PublicVerified.thm05_branch2_leading_quotient_one_and_stepc_disjoint
+#print axioms TeyguSecp256k1PublicVerified.thm06_state4_nine_branch_inplace_bijection
+#print axioms TeyguSecp256k1PublicVerified.thm07_stage15_exact_ec_add_and_windowed_shot_toffolis
+#print axioms TeyguSecp256k1PublicVerified.thm08_stage11_split_eea_width_and_shot_toffolis
+#print axioms TeyguSecp256k1PublicVerified.thm09_pseudo_mersenne_double_parity_zero_toffoli
+#print axioms TeyguSecp256k1PublicVerified.thm10_lifted_product_ring_commutation_and_blocklengths
+#print axioms TeyguSecp256k1PublicVerified.thm11_neutral_atom_physical_qubit_thresholds
+#print axioms TeyguSecp256k1PublicVerified.thm12_ibm_bicycle_superconducting_physical_qubits
+#print axioms TeyguSecp256k1PublicVerified.thm13_pinnacle_gb_physical_qubits_and_sub29h_runtime
+#print axioms TeyguSecp256k1PublicVerified.thm14_hadamard_pauli_conjugation_exact
+#print axioms TeyguSecp256k1PublicVerified.thm15_weierstrass_curve_filter_sparsity
+#print axioms TeyguSecp256k1PublicVerified.thm16_high_noise_outlier_subset_reduction
+#print axioms TeyguSecp256k1PublicVerified.thm17_subshor_deficit_and_shared_spine_geometry
+#print axioms TeyguSecp256k1PublicVerified.thm18_distributed_prekey_split_and_consensus
+#print axioms TeyguSecp256k1PublicVerified.thm19_ibm_heron_live_gate_reduction_ratios
+#print axioms TeyguSecp256k1PublicVerified.thm20_honest_negative_error_and_threshold_bounds
+#print axioms TeyguSecp256k1PublicVerified.thm21_potential_1756_and_modmul_decomposition
+#print axioms TeyguSecp256k1PublicVerified.thm22_reversible_5trit_42gate_and_4gate_uma_verified</pre>
+</div>
+
+</div>
+</body>
+</html>

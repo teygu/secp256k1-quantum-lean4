@@ -1,8 +1,8 @@
 /-
   TEYGU Security Research (https://teygu.com/en/research)
-  Public Self-Contained Formal Verification Artifact for Full 256-Bit secp256k1
-  Sub-800 Register Accounting, Reversible Invariants, Gate-Count Summations,
-  qLDPC Mappings, High-Noise Combinatorics, and Distributed Bounds (Lean 4.35.0)
+  Selected Formal Checks for secp256k1 Resource Accounting
+  Register Sums, Conditional Identities, Gate-Count Summations,
+  Allocation Formulas, Subset Combinatorics, and Cost Splits (Lean 4.35.0)
 
   Verification Command (Lean 4.35.0, zero external libraries):
     lean TeyguSecp256k1PublicVerified.lean
@@ -228,7 +228,8 @@ theorem thm02_stage15_register_map_and_mul_pool17 :
     ceilDiv 809 12 = 68 ∧ ceilDiv 824 12 = 69 := by
   decide
 
-/-- Theorem 3: Dual-end 258-wire non-overlap invariant and 11-bit `IDLE_VIRT` tick capacity. -/
+/-- Theorem 3: Non-overlap follows IF the packing invariant h holds; counter capacity.
+    This theorem does not show that the EEA preserves h. -/
 theorem thm03_dual_end_258_non_overlap_and_tick_bound (len_u tcap : Nat) (h : len_u + tcap ≤ 257) :
     len_u + (tcap + 1) ≤ 258 ∧
     8 + 3 = 11 ∧
@@ -349,7 +350,7 @@ theorem thm09_pseudo_mersenne_double_parity_zero_toffoli (s k : Nat) (hovf : k <
     mod2Pure (2 * s - (2 * k + 1)) = 1 := by
   exact ⟨two_mul_mod2_zero_pure s, two_mul_sub_odd_mod2_one_pure s k hovf⟩
 
-/-- Theorem 10: Commutative circulant ring orthogonality in `F_2[x]/(x^ell + 1)` and exact
+/-- Theorem 10: Underlying addition/parity identities, NOT a CSS matrix rank or distance proof;
     lifted-product CSS blocklengths (`2,842`, `2,900`, `2,958`, `4,140`). -/
 theorem thm10_lifted_product_ring_commutation_and_blocklengths (a b ell x : Nat) (bit : Bool) :
     (a + b) % ell = (b + a) % ell ∧
@@ -439,7 +440,8 @@ theorem thm14_hadamard_pauli_conjugation_exact (lam : Nat) :
   refine ⟨by decide, by decide, by decide, ?_⟩
   exact (Nat.succ_mul 2 lam).symm
 
-/-- Theorem 15: Zero-qubit Weierstrass curve-membership filter sparsity (`y^2 = x^3 + 7 mod p`). -/
+/-- Theorem 15: Finite F_61 point count and a secp256k1 modulus size inequality.
+    No general noise-channel detection probability is proved here. -/
 def countCurvePointsMod61 : Nat :=
   (List.range 61).foldl (fun acc x =>
     let rhs := (x * x * x + 7) % 61
@@ -512,8 +514,8 @@ theorem thm20_honest_negative_error_and_threshold_bounds :
     11467749440 > 1146000 * 10000 := by
   decide
 
-/-- Theorem 21: Global Euclidean-continuant termination potential (`2 * 3^439 > 2^439 * 3*p`,
-    so `T_MAX = 4 * 439 = 1,756 < 2^11` ticks for all `secp256k1` elements) and exact
+/-- Theorem 21: Numerical cutoff used in the conditional Euclidean-round argument (`2 * 3^439 > 2^439 * 3*p`,
+    and the numerical `T_MAX = 4 * 439 = 1,756 < 2^11` cutoff) and exact
     sub-primitive decomposition of `OutOfPlaceModMul` (`256 * 7,858 + 255 * 6,512 = 3,672,208`). -/
 theorem thm21_potential_1756_and_modmul_decomposition :
     16 * 27 + 7 = 439 ∧

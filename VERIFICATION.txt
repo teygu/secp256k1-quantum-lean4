@@ -1,0 +1,36 @@
+TEYGU Security Research - Selected Verification Checks
+=====================================================
+
+Paper: A 797-Qubit secp256k1 Point-Addition Layout:
+       Resource Estimates and Post-Processing Experiments
+Author: Arif Kaan Aktas, TEYGU Security Research, info@teygu.com
+
+Contents and commands
+--------------------
+1. TeyguSecp256k1PublicVerified.lean (SHA-256:
+   b6cd694baf29921d71105606a643195306ce69a93bf5ac0e6ed1f2428349d5de):
+   lean TeyguSecp256k1PublicVerified.lean
+   Lean 4.35.0; no Mathlib or other external libraries.
+   Expected: 22 named theorems with empty printed axiom dependencies.
+
+2. check_public_evidence.py and PUBLIC_EVIDENCE.json:
+   python3 check_public_evidence.py --check
+   Python 3.10+; standard library only.
+   Recomputes exact CSS commutation and ranks for ell=49 and ell=50,
+   sub-block cost sums, and rational uniform-proposal selection rates.
+
+Interpretation
+--------------
+The Lean checks prove the statements as written. Theorem 3 assumes the
+packing invariant. Theorem 21 checks the numerical cutoff used in the
+paper's conditional round argument. Neither models every reachable EEA
+state. Theorem 10 checks simple commutation/parity identities; the Python
+checker supplies the actual finite binary matrix ranks, not code distances.
+Theorem 22 exhaustively checks the finite compressor and UMA gate cells.
+
+No full point-adder equivalence proof, complete group oracle, GPU benchmark
+rerun, physical noise-channel theorem, or end-to-end key-recovery guarantee
+is provided by this supplement. Tables 3 and 4 report archived solver trials
+on selected synthetic records; their times exclude quantum execution and
+proposal generation. Refer to Sections 4.2 and 8 and Table 5A of the paper.
+The Python JSON is a recomputed finite-check result, not new QPU data.
