@@ -7,7 +7,7 @@ authors:
     given-names: "Arif Kaan"
     affiliation: "TEYGU Security Research, Ankara, Türkiye"
     email: "info@teygu.com"
-date-released: "2026-12-13"
+date-released: "2026-12-18"
 license: "CC-BY-NC-4.0"
 repository-code: "https://github.com/teygu/secp256k1-quantum-lean4"
 url: "https://teygu.com/en/research"
